@@ -51,19 +51,19 @@ export default function ChairpersonDashboard({ cases = [], onNavigateToWorkspace
                         <div className="grid grid-cols-4 gap-4 bg-white p-6 rounded-2xl border border-[#f1f1f5] shadow-sm mb-8">
                             <div>
                                 <p className="text-xs text-[#716e7a] font-medium mb-1">Open grievances</p>
-                                <p className="text-3xl font-bold text-[#4a154b]">{openCount}</p> {/* 👈 24 වෙනුවට {openCount} දමන්න */}
+                                <p className="text-3xl font-bold text-[#4a154b]">{openCount}</p> {/* 👈 use {openCount} instead 24 */}
                             </div>
                             <div>
                                 <p className="text-xs text-[#716e7a] font-medium mb-1">Under investigation</p>
-                                <p className="text-3xl font-bold text-[#4a154b]">{investigationCount}</p> {/* 👈 08 වෙනුවට {investigationCount} දමන්න */}
+                                <p className="text-3xl font-bold text-[#4a154b]">{investigationCount}</p> {/* 👈 use {investigationCount} instead of 08 */}
                             </div>
                             <div>
                                 <p className="text-xs text-[#716e7a] font-medium mb-1">Awaiting decision</p>
-                                <p className="text-3xl font-bold text-[#4a154b]">{awaitingCount}</p> {/* 👈 05 වෙනුවට {awaitingCount} දමන්න */}
+                                <p className="text-3xl font-bold text-[#4a154b]">{awaitingCount}</p> {/* 👈 use {awaitingCount} instead of 05 */}
                             </div>
                             <div>
                                 <p className="text-xs text-[#716e7a] font-medium mb-1">Resolved this month</p>
-                                <p className="text-3xl font-bold text-[#4a154b]">{resolvedCount}</p> {/* 👈 11 වෙනුවට {resolvedCount} දමන්න */}
+                                <p className="text-3xl font-bold text-[#4a154b]">{resolvedCount}</p> {/* 👈 use {resolvedCount} instead of 11*/}
                             </div>
                         </div>
 
