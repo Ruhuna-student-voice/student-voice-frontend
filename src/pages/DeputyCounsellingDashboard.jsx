@@ -1,0 +1,154 @@
+import React, { useState } from 'react';
+import Sidebar from '../components/Sidebar';
+
+export default function DeputyCounsellingDashboard({ cases = [], onNavigateToWorkspace }) {
+    const [activeTab, setActiveTab] = useState('overview');
+
+    const displayedCases = activeTab === 'assigned' 
+        ? cases.filter(c => c.isAssignedToMe || c.status === 'Under investigation') 
+        : cases;
+
+    const openCount = cases.filter(c => c.status !== 'Resolved').length;
+    const investigationCount = cases.filter(c => c.status === 'Under investigation').length;
+    const awaitingCount = cases.filter(c => c.status === 'Awaiting information' || c.status === 'Awaiting decision').length;
+    const resolvedCount = cases.filter(c => c.status === 'Resolved').length;
+
+    const handleOpenWorkspace = (caseItem) => {
+        if (onNavigateToWorkspace) {
+            onNavigateToWorkspace(caseItem || cases[0]);
+        }
+    };
+
+    return (
+        <div className="flex min-h-screen bg-[#D7AADB] text-left">
+            {/* Sidebar Navigation */}
+            <Sidebar
+                activeRole="Deputy Counselling Chairperson"
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+            />
+
+            {/* Main Content Area */}
+            <main className="flex-1 p-10 max-w-6xl">
+                {/* Header Section */}
+                <div className="mb-8">
+                    <p className="text-[11px] font-bold tracking-wider text-[#4a154b] uppercase mb-2">
+                        DEPUTY COUNSELLING STUDENT COMMUNITY
+                    </p>
+                    <h1 className="text-3xl font-bold text-[#1f1926] tracking-tight mb-2">
+                        Complaints
+                    </h1>
+                    <p className="text-xs text-[#716e7a]">
+                        Review and manage complaints according to the agreed procedure.
+                    </p>
+                </div>
+
+                {/* OVERVIEW & ASSIGNED CASES VIEW */}
+                {(activeTab === 'overview' || activeTab === 'assigned') && (
+                    <>
+                        <div className="grid grid-cols-4 gap-4 bg-white p-6 rounded-2xl border border-[#f1f1f5] shadow-sm mb-8">
+                            <div>
+                                <p className="text-xs text-[#716e7a] font-medium mb-1">Open complaints</p>
+                                <p className="text-3xl font-bold text-[#4a154b]">{openCount}</p>
+                            </div>
+                            <div>
+                                <p className="text-xs text-[#716e7a] font-medium mb-1">Under investigation</p>
+                                <p className="text-3xl font-bold text-[#4a154b]">{investigationCount}</p>
+                            </div>
+                            <div>
+                                <p className="text-xs text-[#716e7a] font-medium mb-1">Awaiting decision</p>
+                                <p className="text-3xl font-bold text-[#4a154b]">{awaitingCount}</p>
+                            </div>
+                            <div>
+                                <p className="text-xs text-[#716e7a] font-medium mb-1">Resolved this month</p>
+                                <p className="text-3xl font-bold text-[#4a154b]">{resolvedCount}</p>
+                            </div>
+                        </div>
+
+                        {/* Cases Table Card */}
+                        <div className="bg-white rounded-2xl border border-[#f1f1f5] shadow-sm p-6 mb-6">
+                            <h2 className="text-lg font-bold text-[#1f1926] mb-6">
+                                {activeTab === 'assigned' ? 'Assigned complaints' : 'Complaints requiring attention'}
+                            </h2>
+
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left">
+                                    <thead>
+                                        <tr className="text-[11px] font-bold text-[#a19fa8] uppercase tracking-wider border-b border-[#f1f1f5] pb-3">
+                                            <th className="pb-3">REFERENCE / SUBJECT</th>
+                                            <th className="pb-3">TYPE</th>
+                                            <th className="pb-3">STATUS</th>
+                                            <th className="pb-3">UPDATED</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-[#f8f8fa] text-sm">
+                                        {displayedCases.map((item, idx) => (
+                                            <tr
+                                                key={item.id || idx}
+                                                onClick={() => handleOpenWorkspace(item)}
+                                                className="hover:bg-[#f8f8fa]/60 cursor-pointer transition-colors"
+                                            >
+                                                <td className="py-4 pr-4">
+                                                    <p className="text-xs font-bold text-[#716e7a] mb-0.5">{item.id}</p>
+                                                    <p className="font-medium text-[#1f1926]">{item.subject}</p>
+                                                </td>
+                                                <td className="py-4 text-xs text-[#716e7a]">{item.type}</td>
+                                                <td className="py-4">
+                                                    <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-[#f3e8ff] text-[#4a154b]">
+                                                        {item.status}
+                                                    </span>
+                                                </td>
+                                                <td className="py-4 text-xs text-[#a19fa8]">{item.updated}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        {/* Action Button */}
+                        <div>
+                            <button
+                                onClick={() => handleOpenWorkspace(displayedCases[0] || cases[0])}
+                                className="bg-[#e4c1f9] hover:bg-[#d8b4fe] text-[#4a154b] px-6 py-2.5 rounded-xl text-sm font-semibold transition-colors shadow-sm"
+                            >
+                                Open assigned case
+                            </button>
+                        </div>
+                    </>
+                )}
+
+                {/* MESSAGES VIEW */}
+                {activeTab === 'messages' && (
+                    <div className="bg-white rounded-2xl border border-[#f1f1f5] shadow-sm p-6 space-y-4">
+                        <h2 className="text-lg font-bold text-[#1f1926]">Counselling Messages</h2>
+                        <div className="p-4 bg-[#f8f8fa] rounded-xl border border-[#f1f1f5]">
+                            <p className="text-xs font-bold text-[#4a154b]">Chairperson Office</p>
+                            <p className="text-xs text-[#716e7a] mt-1">Updates on FOS-2026-0138 recorded successfully.</p>
+                        </div>
+                    </div>
+                )}
+
+                {/* REPORTS VIEW */}
+                {activeTab === 'reports' && (
+                    <div className="bg-white rounded-2xl border border-[#f1f1f5] shadow-sm p-6 space-y-4">
+                        <h2 className="text-lg font-bold text-[#1f1926]">Counselling Reports</h2>
+                        <p className="text-xs text-[#716e7a]">Download monthly counselling activity logs.</p>
+                        <button className="bg-[#e4c1f9] text-[#4a154b] px-5 py-2 rounded-xl text-xs font-semibold">
+                            Export Counselling Report (PDF)
+                        </button>
+                    </div>
+                )}
+
+                {/* MY PROFILE VIEW */}
+                {activeTab === 'profile' && (
+                    <div className="bg-white rounded-2xl border border-[#f1f1f5] shadow-sm p-6 space-y-3">
+                        <h2 className="text-lg font-bold text-[#1f1926]">My Profile</h2>
+                        <p className="text-xs text-[#716e7a]"><strong>Role:</strong> Deputy Counselling Chairperson</p>
+                        <p className="text-xs text-[#716e7a]"><strong>Faculty:</strong> Faculty of Science, University of Ruhuna</p>
+                    </div>
+                )}
+            </main>
+        </div>
+    );
+}
