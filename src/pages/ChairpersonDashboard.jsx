@@ -20,7 +20,7 @@ export default function ChairpersonDashboard({ cases = [], onNavigateToWorkspace
     };
 
     return (
-        <div className="flex min-h-screen bg-[#D7AADB] text-left">
+        <div className="flex min-h-screen bg-[#FAF7FB] text-left">
             {/* Sidebar Navigation */}
             <Sidebar
                 activeRole="Grievance Community Chairperson"

@@ -67,7 +67,7 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus }) {  
     };
 
     return (
-        <div className="flex min-h-screen bg-[#D7AADB] text-left">
+        <div className="flex min-h-screen bg-[#FAF7FB] text-left">
             {/* Dynamic Sidebar Navigation */}
             <Sidebar
                 activeRole={

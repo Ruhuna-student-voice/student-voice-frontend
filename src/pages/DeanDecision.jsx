@@ -59,7 +59,7 @@ export default function DeanDecision() {
 
                 <div className="mt-6 grid items-start gap-6 xl:grid-cols-[540fr_556fr]">
                     <section className="rounded-lg bg-white p-6">
-                        <span className="inline-block rounded-lg bg-[#fff2d8] p-2 text-xs font-semibold text-[#a16c19]">
+                        <span className="inline-block rounded-lg bg-[#FAF7FB] p-2 text-xs font-semibold text-[#a16c19]">
                             Reopened
                         </span>
                         <h2 className="mt-4 text-xl font-bold">
