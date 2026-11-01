@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+
+/* Theme colors from the Figma screens. */
+@theme {
+    --color-canvas: #faf7fb;
+    --color-ink: #322139;
+    --color-muted: #756779;
+    --color-primary: #69436f;
+    --color-soft: #f3e8f5;
+    --color-line: #e6dce9;
+    --color-action: #d9abe1;
+    --font-sans: 'Manrope', sans-serif;
+}
+
+body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+button,
+a {
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid #69436f;
+    outline-offset: 4px;
+}
