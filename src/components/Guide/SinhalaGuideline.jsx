@@ -27,7 +27,7 @@ export default function SinhalaGuideline() {
     {
       number: "3",
       title: "සාක්ෂි එක් කර ඉදිරිපත් කරන්න",
-      description: 'අදාළ සාක්ෂි හෝොමු තිබේ නම් එක් කරන්න. තොරතුරු පරීක්ෂා කර "Submit case" කරන්න. ඉදිරිපත් කිරීමෙන් පසු ලැබෙන යොමු අංකය සුරක්ෂිතව තබාගන්න.',
+      description: 'අදාළ සාක්ෂි හෝ ගොනු තිබේ නම් එක් කරන්න. තොරතුරු පරීක්ෂා කර "Submit case" කරන්න. ඉදිරිපත් කිරීමෙන් පසු ලැබෙන යොමු අංකය සුරක්ෂිතව තබාගන්න.',
       icon: <UploadCloud className="w-5 h-5 text-indigo-600" />
     },
     {

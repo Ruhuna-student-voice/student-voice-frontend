@@ -26,7 +26,7 @@ export default function WriteCase() {
 
   const onSubmit = (e) => {
     e.preventDefault();
-    // review page ekata data yawanawa
+    //navigate to review page
     navigate("/submitcase", { state: { type, subject, description, files } });
   };
 
