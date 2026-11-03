@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../components/Header/Header";
-import SubmitCase from "../pages/SubmitCase"
+
 
 const inputClass =
   "block w-full rounded-md border border-line bg-white px-3.5 py-3 text-sm font-normal " +

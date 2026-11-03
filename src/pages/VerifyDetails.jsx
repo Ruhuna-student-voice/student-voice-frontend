@@ -151,7 +151,7 @@ export default function VerifyDetails() {
           </div>
 
           <div className="mt-5">
-            <p className="mb-3 text-left text-[0.65rem] text-muted">
+            <p className="mb-3 text-left text-[0.65rem] text-muted pb-2">
               We'll send a one-time verification code to your email.
             </p>
 
