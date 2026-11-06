@@ -1,79 +1,100 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import ChairpersonDashboard from './pages/ChairpersonDashboard';
 import DeputyCounsellingDashboard from './pages/DeputyCounsellingDashboard';
 import InvestigationWorkspace from './pages/InvestigationWorkspace';
 
+const API_URL = 'http://127.0.0.1:8000/api';
+
 export default function App() {
   const [currentPage, setCurrentPage] = useState('chairperson');
+  const [cases, setCases] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [selectedCaseId, setSelectedCaseId] = useState(null);
 
-  // 1. Cases වලට assignedTo property එක එකතු කිරීම
-  const [cases, setCases] = useState([
-    {
-      id: 'FOS-2026-0142',
-      subject: 'Laboratory access during practical sessions',
-      type: 'Grievance',
-      status: 'Under investigation',
-      updated: '14 Oct 2026',
-      description: 'Issues with access hours for Physics Lab B during practical sessions.',
-      assignedTo: 'chairperson' // Chairperson ට අයිති නඩුවක්
-    },
-    {
-      id: 'FOS-2026-0138',
-      subject: 'Request for review of assessment procedure',
-      type: 'Complaint',
-      status: 'Awaiting information',
-      updated: '13 Oct 2026',
-      description: 'Requesting clarification and re-marking review for CS3102 module.',
-      assignedTo: 'counselling' // Deputy Counselling ට අයිති නඩුවක්
-    },
-    {
-      id: 'FOS-2026-0129',
-      subject: 'Concern regarding student facilities',
-      type: 'Grievance',
-      status: 'Assigned',
-      updated: '12 Oct 2026',
-      description: 'Seating capacity issue and study desk shortages in the Main Library.',
-      assignedTo: 'chairperson' // Chairperson ට අයිති නඩුවක්
-    },
-  ]);
+  useEffect(() => {
+    axios.get(`${API_URL}/complaints`)
+      .then((response) => {
+        const apiCases = (response.data.cases || []).map((item) => ({
+          id: item.id.toString(),
+          reference: item.reference_no,
+          subject: item.title,
+          type: item.type,
+          status: item.status,
+          priority: item.priority,
+          updated: item.updated_at ? item.updated_at.split('T')[0] : 'Today',
+          description: item.description,
+          assignedTo: item.assigned_role === 'chairperson' ? 'chairperson' : 'counselling',
+        }));
 
-  const [selectedCaseId, setSelectedCaseId] = useState('FOS-2026-0142');
+        setCases(apiCases);
+        if (apiCases.length > 0) {
+          setSelectedCaseId(apiCases[0].id);
+        }
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error('Error fetching complaints:', err);
+        setError('Could not load data from the server. Please check that the backend is running.');
+        setLoading(false);
+      });
+  }, []);
 
   const handleNavigateToWorkspace = (caseItem) => {
-    if (caseItem) {
-      setSelectedCaseId(caseItem.id);
+    if (caseItem && caseItem.id) {
+      setSelectedCaseId(caseItem.id.toString());
     }
     setCurrentPage('investigation');
   };
 
   const handleUpdateStatus = (caseId, newStatus) => {
+    const stringId = caseId.toString();
     setCases((prevCases) =>
       prevCases.map((c) =>
-        c.id === caseId ? { ...c, status: newStatus, updated: 'Today' } : c
+        c.id === stringId ? { ...c, status: newStatus, updated: 'Today' } : c
       )
     );
   };
 
-  const selectedCaseData = cases.find((c) => c.id === selectedCaseId) || cases[0];
+  const selectedCaseData =
+    cases.find((c) => c.id === selectedCaseId) ||
+    cases[0] || {
+      id: '',
+      reference: '',
+      subject: '',
+      type: '',
+      status: '',
+      updated: '',
+      description: '',
+      assignedTo: '',
+    };
+
+  if (loading) {
+    return <div className="p-6 text-center text-lg font-semibold">Loading system data...</div>;
+  }
+
+  if (error) {
+    return <div className="p-6 text-center text-lg font-semibold text-red-600">{error}</div>;
+  }
 
   return (
     <div>
-      {/* Navigation Topbar */}
       <div className="bg-slate-800 text-white p-3 flex justify-center gap-4 text-sm font-medium sticky top-0 z-50 shadow-md">
         <span className="text-gray-400 py-1">Select View:</span>
-        <button 
+        <button
           onClick={() => setCurrentPage('chairperson')}
           className={`px-3 py-1 rounded transition-colors ${currentPage === 'chairperson' ? 'bg-purple-600 text-white font-bold' : 'bg-slate-700 hover:bg-slate-600 text-gray-200'}`}
         >
           1. Chairperson Dashboard
         </button>
-        <button 
+        <button
           onClick={() => setCurrentPage('counselling')}
           className={`px-3 py-1 rounded transition-colors ${currentPage === 'counselling' ? 'bg-purple-600 text-white font-bold' : 'bg-slate-700 hover:bg-slate-600 text-gray-200'}`}
         >
           2. Deputy Counselling
         </button>
-        <button 
+        <button
           onClick={() => setCurrentPage('investigation')}
           className={`px-3 py-1 rounded transition-colors ${currentPage === 'investigation' ? 'bg-purple-600 text-white font-bold' : 'bg-slate-700 hover:bg-slate-600 text-gray-200'}`}
         >
@@ -81,22 +102,23 @@ export default function App() {
         </button>
       </div>
 
-      {/* 2. Dashboards වෙත යවද්දී අදාළ role එක අනුව filter කිරීම */}
       {currentPage === 'chairperson' && (
-        <ChairpersonDashboard 
-          cases={cases.filter(c => c.assignedTo === 'chairperson')}
-          onNavigateToWorkspace={handleNavigateToWorkspace} 
+        <ChairpersonDashboard
+          cases={cases.filter((c) => c.assignedTo === 'chairperson')}
+          onNavigateToWorkspace={handleNavigateToWorkspace}
+          onUpdateStatus={handleUpdateStatus}
         />
       )}
       {currentPage === 'counselling' && (
-        <DeputyCounsellingDashboard 
-          cases={cases.filter(c => c.assignedTo === 'counselling')}
-          onNavigateToWorkspace={handleNavigateToWorkspace} 
+        <DeputyCounsellingDashboard
+          cases={cases.filter((c) => c.assignedTo === 'counselling')}
+          onNavigateToWorkspace={handleNavigateToWorkspace}
+          onUpdateStatus={handleUpdateStatus}
         />
       )}
       {currentPage === 'investigation' && (
-        <InvestigationWorkspace 
-          caseData={selectedCaseData} 
+        <InvestigationWorkspace
+          caseData={selectedCaseData}
           onUpdateStatus={handleUpdateStatus}
         />
       )}

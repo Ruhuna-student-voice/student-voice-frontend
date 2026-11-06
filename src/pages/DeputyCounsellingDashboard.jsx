@@ -4,8 +4,8 @@ import Sidebar from '../components/Sidebar';
 export default function DeputyCounsellingDashboard({ cases = [], onNavigateToWorkspace }) {
     const [activeTab, setActiveTab] = useState('overview');
 
-    const displayedCases = activeTab === 'assigned' 
-        ? cases.filter(c => c.isAssignedToMe || c.status === 'Under investigation') 
+    const displayedCases = activeTab === 'assigned'
+        ? cases.filter(c => c.isAssignedToMe || c.status === 'Under investigation')
         : cases;
 
     const openCount = cases.filter(c => c.status !== 'Resolved').length;
@@ -23,7 +23,7 @@ export default function DeputyCounsellingDashboard({ cases = [], onNavigateToWor
         <div className="flex min-h-screen bg-[#D7AADB] text-left">
             {/* Sidebar Navigation */}
             <Sidebar
-                activeRole="Deputy Counselling Chairperson"
+                activeRole="Deputy Counselling Student Community"
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
             />
@@ -82,14 +82,14 @@ export default function DeputyCounsellingDashboard({ cases = [], onNavigateToWor
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-[#f8f8fa] text-sm">
-                                        {displayedCases.map((item, idx) => (
+                                        {displayedCases.map((item) => (
                                             <tr
-                                                key={item.id || idx}
+                                                key={item.id}
                                                 onClick={() => handleOpenWorkspace(item)}
                                                 className="hover:bg-[#f8f8fa]/60 cursor-pointer transition-colors"
                                             >
                                                 <td className="py-4 pr-4">
-                                                    <p className="text-xs font-bold text-[#716e7a] mb-0.5">{item.id}</p>
+                                                    <p className="text-xs font-bold text-[#716e7a] mb-0.5">{item.reference || item.id}</p>
                                                     <p className="font-medium text-[#1f1926]">{item.subject}</p>
                                                 </td>
                                                 <td className="py-4 text-xs text-[#716e7a]">{item.type}</td>
@@ -144,7 +144,7 @@ export default function DeputyCounsellingDashboard({ cases = [], onNavigateToWor
                 {activeTab === 'profile' && (
                     <div className="bg-white rounded-2xl border border-[#f1f1f5] shadow-sm p-6 space-y-3">
                         <h2 className="text-lg font-bold text-[#1f1926]">My Profile</h2>
-                        <p className="text-xs text-[#716e7a]"><strong>Role:</strong> Deputy Counselling Chairperson</p>
+                        <p className="text-xs text-[#716e7a]"><strong>Role:</strong> Deputy Counselling Student Community</p>
                         <p className="text-xs text-[#716e7a]"><strong>Faculty:</strong> Faculty of Science, University of Ruhuna</p>
                     </div>
                 )}

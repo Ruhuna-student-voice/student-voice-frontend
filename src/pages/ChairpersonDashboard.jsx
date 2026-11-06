@@ -12,7 +12,6 @@ export default function ChairpersonDashboard({ cases = [], onNavigateToWorkspace
     const awaitingCount = cases.filter(c => c.status === 'Awaiting information' || c.status === 'Awaiting decision').length;
     const resolvedCount = cases.filter(c => c.status === 'Resolved').length;
 
-
     const handleOpenWorkspace = (caseItem) => {
         if (onNavigateToWorkspace) {
             onNavigateToWorkspace(caseItem || cases[0]);
@@ -46,24 +45,23 @@ export default function ChairpersonDashboard({ cases = [], onNavigateToWorkspace
                 {/* 1. OVERVIEW & ASSIGNED CASES VIEW */}
                 {(activeTab === 'overview' || activeTab === 'assigned') && (
                     <>
-
                         {/* Stats Cards Section */}
                         <div className="grid grid-cols-4 gap-4 bg-white p-6 rounded-2xl border border-[#f1f1f5] shadow-sm mb-8">
                             <div>
                                 <p className="text-xs text-[#716e7a] font-medium mb-1">Open grievances</p>
-                                <p className="text-3xl font-bold text-[#4a154b]">{openCount}</p> {/* 👈 24 වෙනුවට {openCount} දමන්න */}
+                                <p className="text-3xl font-bold text-[#4a154b]">{openCount}</p>
                             </div>
                             <div>
                                 <p className="text-xs text-[#716e7a] font-medium mb-1">Under investigation</p>
-                                <p className="text-3xl font-bold text-[#4a154b]">{investigationCount}</p> {/* 👈 08 වෙනුවට {investigationCount} දමන්න */}
+                                <p className="text-3xl font-bold text-[#4a154b]">{investigationCount}</p>
                             </div>
                             <div>
                                 <p className="text-xs text-[#716e7a] font-medium mb-1">Awaiting decision</p>
-                                <p className="text-3xl font-bold text-[#4a154b]">{awaitingCount}</p> {/* 👈 05 වෙනුවට {awaitingCount} දමන්න */}
+                                <p className="text-3xl font-bold text-[#4a154b]">{awaitingCount}</p>
                             </div>
                             <div>
                                 <p className="text-xs text-[#716e7a] font-medium mb-1">Resolved this month</p>
-                                <p className="text-3xl font-bold text-[#4a154b]">{resolvedCount}</p> {/* 👈 11 වෙනුවට {resolvedCount} දමන්න */}
+                                <p className="text-3xl font-bold text-[#4a154b]">{resolvedCount}</p>
                             </div>
                         </div>
 
@@ -84,14 +82,14 @@ export default function ChairpersonDashboard({ cases = [], onNavigateToWorkspace
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-[#f8f8fa] text-sm">
-                                        {displayedCases.map((item, idx) => (
+                                        {displayedCases.map((item) => (
                                             <tr
-                                                key={idx}
+                                                key={item.id}
                                                 onClick={() => handleOpenWorkspace(item)}
                                                 className="hover:bg-[#f8f8fa]/60 cursor-pointer transition-colors"
                                             >
                                                 <td className="py-4 pr-4">
-                                                    <p className="text-xs font-bold text-[#716e7a] mb-0.5">{item.id}</p>
+                                                    <p className="text-xs font-bold text-[#716e7a] mb-0.5">{item.reference || item.id}</p>
                                                     <p className="font-medium text-[#1f1926]">{item.subject}</p>
                                                 </td>
                                                 <td className="py-4 text-xs text-[#716e7a]">{item.type}</td>
