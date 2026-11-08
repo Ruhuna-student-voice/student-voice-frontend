@@ -4,7 +4,7 @@ import ChairpersonDashboard from './pages/ChairpersonDashboard';
 import DeputyCounsellingDashboard from './pages/DeputyCounsellingDashboard';
 import InvestigationWorkspace from './pages/InvestigationWorkspace';
 
-const API_URL = 'http://127.0.0.1:8000/api';
+const API_URL = 'http://127.0.0.1:8000/api/officer';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState('chairperson');
