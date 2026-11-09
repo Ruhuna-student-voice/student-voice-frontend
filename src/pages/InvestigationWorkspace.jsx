@@ -136,6 +136,29 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onBac
             .finally(() => setSaving(false));
     };
 
+    const handleViewFile = (f) => {
+    axios
+        .get(`${API_URL}/complaints/${caseId}/files/${f.id}`, { responseType: 'blob' })
+        .then((res) => {
+            const type = res.headers['content-type'] || 'application/octet-stream';
+            const url = URL.createObjectURL(new Blob([res.data], { type }));
+            const canOpen = ['image/jpeg', 'image/png', 'application/pdf', 'text/plain'].some((t) =>
+                type.startsWith(t)
+            );
+
+            if (canOpen) {
+                window.open(url, '_blank');
+            } else {
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = f.name;
+                a.click();
+            }
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+        })
+        .catch(() => setMessage('Could not open the file. Please try again.'));
+};
+
     const goBack = () => {
         if (onBack) onBack();
     };
@@ -151,9 +174,12 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onBac
                         <li key={f.id} className="text-xs text-[#4a154b] flex gap-3">
                             <span>{f.name}</span>
                             <span className="text-[#a19fa8]">{formatSize(f.size)}</span>
-                            <span className="text-[#a19fa8]" title="File viewing will be added soon">
+                            <button
+                                onClick={() => handleViewFile(f)}
+                                className="text-[#4a154b] underline"
+                            >
                                 View
-                            </span>
+                            </button>
                         </li>
                     ))}
                 </ul>
