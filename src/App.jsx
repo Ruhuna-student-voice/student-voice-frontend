@@ -1,89 +1,30 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { useState } from 'react';
 import ChairpersonDashboard from './pages/ChairpersonDashboard';
 import DeputyCounsellingDashboard from './pages/DeputyCounsellingDashboard';
 import InvestigationWorkspace from './pages/InvestigationWorkspace';
 
-const API_URL = 'http://127.0.0.1:8000/api/officer';
-
 export default function App() {
   const [currentPage, setCurrentPage] = useState('chairperson');
-  const [cases, setCases] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [selectedCaseId, setSelectedCaseId] = useState(null);
-
-  useEffect(() => {
-    axios.get(`${API_URL}/complaints`)
-      .then((response) => {
-        const apiCases = (response.data.cases || []).map((item) => ({
-          id: item.id.toString(),
-          reference: item.reference_no,
-          subject: item.title,
-          type: item.type,
-          status: item.status,
-          priority: item.priority,
-          updated: item.updated_at ? item.updated_at.split('T')[0] : 'Today',
-          description: item.description,
-          assignedTo: item.assigned_role === 'chairperson' ? 'chairperson' : 'counselling',
-        }));
-
-        setCases(apiCases);
-        if (apiCases.length > 0) {
-          setSelectedCaseId(apiCases[0].id);
-        }
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error('Error fetching complaints:', err);
-        setError('Could not load data from the server. Please check that the backend is running.');
-        setLoading(false);
-      });
-  }, []);
+  const [selectedCase, setSelectedCase] = useState(null);
 
   const handleNavigateToWorkspace = (caseItem) => {
-    if (caseItem && caseItem.id) {
-      setSelectedCaseId(caseItem.id.toString());
+    if (caseItem) {
+      setSelectedCase(caseItem);
     }
     setCurrentPage('investigation');
   };
 
   const handleUpdateStatus = (caseId, newStatus) => {
-    const stringId = caseId.toString();
-    setCases((prevCases) =>
-      prevCases.map((c) =>
-        c.id === stringId ? { ...c, status: newStatus, updated: 'Today' } : c
-      )
+    setSelectedCase((prev) =>
+      prev && prev.id === caseId.toString() ? { ...prev, status: newStatus } : prev
     );
   };
 
   const handleUpdatePriority = (caseId, newPriority) => {
-  const stringId = caseId.toString();
-  setCases((prevCases) =>
-    prevCases.map((c) => (c.id === stringId ? { ...c, priority: newPriority } : c))
-  );
-};
-
-  const selectedCaseData =
-    cases.find((c) => c.id === selectedCaseId) ||
-    cases[0] || {
-      id: '',
-      reference: '',
-      subject: '',
-      type: '',
-      status: '',
-      updated: '',
-      description: '',
-      assignedTo: '',
-    };
-
-  if (loading) {
-    return <div className="p-6 text-center text-lg font-semibold">Loading system data...</div>;
-  }
-
-  if (error) {
-    return <div className="p-6 text-center text-lg font-semibold text-red-600">{error}</div>;
-  }
+    setSelectedCase((prev) =>
+      prev && prev.id === caseId.toString() ? { ...prev, priority: newPriority } : prev
+    );
+  };
 
   return (
     <div>
@@ -110,24 +51,19 @@ export default function App() {
       </div>
 
       {currentPage === 'chairperson' && (
-        <ChairpersonDashboard
-          cases={cases.filter((c) => c.assignedTo === 'chairperson')}
-          onNavigateToWorkspace={handleNavigateToWorkspace}
-          onUpdateStatus={handleUpdateStatus}
-        />
+        <ChairpersonDashboard onNavigateToWorkspace={handleNavigateToWorkspace} />
       )}
       {currentPage === 'counselling' && (
-        <DeputyCounsellingDashboard
-          cases={cases.filter((c) => c.assignedTo === 'counselling')}
-          onNavigateToWorkspace={handleNavigateToWorkspace}
-          onUpdateStatus={handleUpdateStatus}
-        />
+        <DeputyCounsellingDashboard onNavigateToWorkspace={handleNavigateToWorkspace} />
       )}
       {currentPage === 'investigation' && (
         <InvestigationWorkspace
-          caseData={selectedCaseData}
+          caseData={selectedCase}
           onUpdateStatus={handleUpdateStatus}
           onUpdatePriority={handleUpdatePriority}
+          onBack={() =>
+            setCurrentPage(selectedCase?.assignedTo === 'chairperson' ? 'chairperson' : 'counselling')
+          }
         />
       )}
     </div>
