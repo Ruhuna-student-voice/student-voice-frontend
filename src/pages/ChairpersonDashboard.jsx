@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import Sidebar from '../components/Sidebar';
 
+const PRIORITY_STYLES = {
+    High: 'bg-red-100 text-red-700',
+    Medium: 'bg-yellow-100 text-yellow-800',
+    Low: 'bg-green-100 text-green-700',
+};
+
 export default function ChairpersonDashboard({ cases = [], onNavigateToWorkspace }) {
     const [activeTab, setActiveTab] = useState('overview');
 
@@ -78,6 +84,7 @@ export default function ChairpersonDashboard({ cases = [], onNavigateToWorkspace
                                             <th className="pb-3">REFERENCE / SUBJECT</th>
                                             <th className="pb-3">TYPE</th>
                                             <th className="pb-3">STATUS</th>
+                                            <th className="pb-3">PRIORITY</th>
                                             <th className="pb-3">UPDATED</th>
                                         </tr>
                                     </thead>
@@ -96,6 +103,15 @@ export default function ChairpersonDashboard({ cases = [], onNavigateToWorkspace
                                                 <td className="py-4">
                                                     <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-[#f3e8ff] text-[#4a154b]">
                                                         {item.status}
+                                                    </span>
+                                                </td>
+                                                <td className="py-4">
+                                                    <span
+                                                        className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${
+                                                            PRIORITY_STYLES[item.priority] || PRIORITY_STYLES.Medium
+                                                        }`}
+                                                    >
+                                                        {item.priority || 'Medium'}
                                                     </span>
                                                 </td>
                                                 <td className="py-4 text-xs text-[#a19fa8]">{item.updated}</td>

@@ -15,6 +15,14 @@ const STATUS_OPTIONS = [
     'Escalated',
 ];
 
+const PRIORITY_OPTIONS = ['Low', 'Medium', 'High'];
+
+const PRIORITY_STYLES = {
+    High: 'bg-red-100 text-red-700',
+    Medium: 'bg-yellow-100 text-yellow-800',
+    Low: 'bg-green-100 text-green-700',
+};
+
 const formatDate = (value) => (value ? new Date(value).toLocaleString() : '');
 
 const formatSize = (bytes) =>
@@ -22,7 +30,7 @@ const formatSize = (bytes) =>
         ? `${(bytes / 1048576).toFixed(1)} MB`
         : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
-export default function InvestigationWorkspace({ caseData, onUpdateStatus, onBack }) {
+export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpdatePriority, onBack }) {
     const [detail, setDetail] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -33,6 +41,7 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onBac
     const [reason, setReason] = useState('');
     const [message, setMessage] = useState('');
     const [saving, setSaving] = useState(false);
+    const [priority, setPriority] = useState('Medium');
 
     const caseId = caseData?.id;
     const roleName =
@@ -50,6 +59,7 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onBac
             .then((res) => {
                 setDetail(res.data);
                 setStatus(res.data.status);
+                setPriority(res.data.priority || 'Medium');
                 setError('');
                 setLoading(false);
             })
@@ -157,7 +167,21 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onBac
             setTimeout(() => URL.revokeObjectURL(url), 60000);
         })
         .catch(() => setMessage('Could not open the file. Please try again.'));
-};
+    };
+
+    const handleSavePriority = () => {
+    setSaving(true);
+    setMessage('');
+    axios
+        .patch(`${API_URL}/complaints/${caseId}/priority`, { priority })
+        .then(() => {
+            if (onUpdatePriority) onUpdatePriority(caseId, priority);
+            setMessage('Priority updated.');
+            loadDetail();
+        })
+        .catch(() => setMessage('Could not update the priority. Please try again.'))
+        .finally(() => setSaving(false));
+    };
 
     const goBack = () => {
         if (onBack) onBack();
@@ -220,7 +244,7 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onBac
                     {detail.history.map((h) => (
                         <div key={h.id} className="p-3 bg-[#f8f8fa] rounded-xl border border-[#f1f1f5]">
                             <p className="text-xs font-semibold text-[#4a154b]">
-                                {h.old_status || 'New'} to {h.new_status}
+                                {h.old_status === h.new_status ? 'Priority update' : `${h.old_status || 'New'} to ${h.new_status}`}
                             </p>
                             {h.reason && <p className="text-xs text-[#716e7a] mt-1">Reason: {h.reason}</p>}
                             <p className="text-[10px] text-[#a19fa8] mt-1">{formatDate(h.created_at)}</p>
@@ -309,9 +333,18 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onBac
 
                 <div className="grid grid-cols-3 gap-6">
                     <div className="col-span-2 bg-white rounded-2xl border border-[#f1f1f5] shadow-sm p-6">
-                        <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-[#f3e8ff] text-[#4a154b] mb-4">
-                            {detail.status}
-                        </span>
+                        <div className="flex gap-2 mb-4">
+                            <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-[#f3e8ff] text-[#4a154b]">
+                                {detail.status}
+                            </span>
+                            <span
+                                className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${
+                                    PRIORITY_STYLES[detail.priority] || PRIORITY_STYLES.Medium
+                                }`}
+                            >
+                                {detail.priority} priority
+                            </span>
+                        </div>
 
                         <div className="flex gap-4 mb-6 border-b border-[#f1f1f5] pb-3">
                             {[
@@ -353,6 +386,30 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onBac
                                     </option>
                                 ))}
                             </select>
+                        </div>
+
+                        <div>
+                            <label className="block text-xs font-semibold text-[#716e7a] mb-1">Priority</label>
+                            <div className="flex gap-2">
+                                <select
+                                    value={priority}
+                                    onChange={(e) => setPriority(e.target.value)}
+                                    className="flex-1 border border-[#e4e2ea] rounded-xl px-3 py-2 text-xs bg-white"
+                                >
+                                    {PRIORITY_OPTIONS.map((p) => (
+                                        <option key={p} value={p}>
+                                            {p}
+                                        </option>
+                                    ))}
+                                </select>
+                                <button
+                                    onClick={handleSavePriority}
+                                    disabled={saving || priority === detail.priority}
+                                    className="bg-[#e4c1f9] hover:bg-[#d8b4fe] text-[#4a154b] px-4 py-2 rounded-xl text-xs font-semibold transition-colors disabled:opacity-50"
+                                >
+                                    Save priority
+                                </button>
+                            </div>
                         </div>
 
                         <div>

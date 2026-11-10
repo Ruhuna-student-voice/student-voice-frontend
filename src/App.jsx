@@ -57,6 +57,13 @@ export default function App() {
     );
   };
 
+  const handleUpdatePriority = (caseId, newPriority) => {
+  const stringId = caseId.toString();
+  setCases((prevCases) =>
+    prevCases.map((c) => (c.id === stringId ? { ...c, priority: newPriority } : c))
+  );
+};
+
   const selectedCaseData =
     cases.find((c) => c.id === selectedCaseId) ||
     cases[0] || {
@@ -120,6 +127,7 @@ export default function App() {
         <InvestigationWorkspace
           caseData={selectedCaseData}
           onUpdateStatus={handleUpdateStatus}
+          onUpdatePriority={handleUpdatePriority}
         />
       )}
     </div>
