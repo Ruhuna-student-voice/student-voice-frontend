@@ -12,6 +12,13 @@ const STATUSES = [
     'Escalated',
 ];
 
+const SORT_OPTIONS = [
+    ['urgent', 'Most urgent first'],
+    ['updated', 'Latest update'],
+    ['priority', 'Priority (high first)'],
+    ['due', 'Due date (soonest)'],
+];
+
 export default function CaseFilters({ filters, onChange, hideStatus = false }) {
     const hasFilters = filters.search || filters.status || filters.priority;
     const update = (field, value) => onChange({ ...filters, [field]: value });
@@ -49,8 +56,19 @@ export default function CaseFilters({ filters, onChange, hideStatus = false }) {
                 <option value="Medium">Medium</option>
                 <option value="Low">Low</option>
             </select>
+            <select
+                value={filters.sort}
+                onChange={(e) => update('sort', e.target.value)}
+                className="border border-[#a855f7] bg-[#f3e8ff] text-[#4a154b] rounded-xl px-3 py-2 text-xs"
+            >
+                {SORT_OPTIONS.map(([value, label]) => (
+                    <option key={value} value={value}>
+                        Sort: {label}
+                    </option>
+                ))}
+            </select>
             <button
-                onClick={() => onChange(EMPTY_FILTERS)}
+                onClick={() => onChange({ ...EMPTY_FILTERS, sort: filters.sort })}
                 disabled={!hasFilters}
                 className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#f3e8ff] text-[#4a154b] hover:bg-[#e4c1f9] transition-colors disabled:opacity-50"
             >

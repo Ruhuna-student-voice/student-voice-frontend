@@ -9,6 +9,67 @@ const PRIORITY_STYLES = {
     Low: 'bg-green-100 text-green-700',
 };
 
+const formatShortDate = (value) =>
+    value
+        ? new Date(`${value}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
+        : '';
+
+const dayWord = (n) => (n === 1 ? 'day' : 'days');
+
+function ClockIcon() {
+    return (
+        <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+        </svg>
+    );
+}
+
+function DueCell({ item }) {
+    if (item.daysLeft === null || item.daysLeft === undefined) {
+        return <span className="text-xs text-[#a19fa8]">-</span>;
+    }
+
+    if (item.isOverdue) {
+        const n = Math.abs(item.daysLeft);
+        return (
+            <>
+                <p className="flex items-center gap-1 text-xs font-semibold text-red-700">
+                    <ClockIcon />
+                    Overdue {n} {dayWord(n)}
+                </p>
+                <p className="text-[11px] text-[#716e7a]">Due {formatShortDate(item.dueDate)}</p>
+            </>
+        );
+    }
+
+    if (item.daysLeft <= 2) {
+        const label =
+            item.daysLeft === 0 ? 'Due today' : `Due in ${item.daysLeft} ${dayWord(item.daysLeft)}`;
+        return (
+            <>
+                <p className="flex items-center gap-1 text-xs font-semibold text-amber-700">
+                    <ClockIcon />
+                    {label}
+                </p>
+                <p className="text-[11px] text-[#716e7a]">Due {formatShortDate(item.dueDate)}</p>
+            </>
+        );
+    }
+
+    return <p className="text-xs text-[#1f1926]">{formatShortDate(item.dueDate)}</p>;
+}
+
 export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
     const [activeTab, setActiveTab] = useState('overview');
     const isAssignedTab = activeTab === 'assigned';
@@ -81,24 +142,25 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
                                 <table className="w-full text-left">
                                     <thead>
                                         <tr className="text-[11px] font-bold text-[#a19fa8] uppercase tracking-wider border-b border-[#f1f1f5] pb-3">
-                                            <th className="pb-3">REFERENCE / SUBJECT</th>
+                                            <th className="pb-3 pl-3">REFERENCE / SUBJECT</th>
                                             <th className="pb-3">TYPE</th>
                                             <th className="pb-3">STATUS</th>
                                             <th className="pb-3">PRIORITY</th>
+                                            <th className="pb-3">DUE</th>
                                             <th className="pb-3">UPDATED</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-[#f8f8fa] text-sm">
                                         {loading && (
                                             <tr>
-                                                <td colSpan={5} className="py-6 text-center text-xs text-[#716e7a]">
+                                                <td colSpan={6} className="py-6 text-center text-xs text-[#716e7a]">
                                                     Loading cases...
                                                 </td>
                                             </tr>
                                         )}
                                         {!loading && !error && cases.length === 0 && (
                                             <tr>
-                                                <td colSpan={5} className="py-6 text-center text-xs text-[#716e7a]">
+                                                <td colSpan={6} className="py-6 text-center text-xs text-[#716e7a]">
                                                     {hasFilters || isAssignedTab
                                                         ? 'No cases match your search.'
                                                         : 'No cases yet.'}
@@ -110,9 +172,17 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
                                                 <tr
                                                     key={item.id}
                                                     onClick={() => handleOpenWorkspace(item)}
-                                                    className="hover:bg-[#f8f8fa]/60 cursor-pointer transition-colors"
+                                                    className={`cursor-pointer transition-colors ${
+                                                        item.isOverdue
+                                                            ? 'bg-red-50 hover:bg-red-100/60'
+                                                            : 'hover:bg-[#f8f8fa]/60'
+                                                    }`}
                                                 >
-                                                    <td className="py-4 pr-4">
+                                                    <td
+                                                        className={`py-4 pr-4 pl-3 border-l-4 ${
+                                                            item.isOverdue ? 'border-red-600' : 'border-transparent'
+                                                        }`}
+                                                    >
                                                         <p className="text-xs font-bold text-[#716e7a] mb-0.5">
                                                             {item.reference || item.id}
                                                         </p>
@@ -132,6 +202,9 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
                                                         >
                                                             {item.priority || 'Medium'}
                                                         </span>
+                                                    </td>
+                                                    <td className="py-4">
+                                                        <DueCell item={item} />
                                                     </td>
                                                     <td className="py-4 text-xs text-[#a19fa8]">{item.updated}</td>
                                                 </tr>

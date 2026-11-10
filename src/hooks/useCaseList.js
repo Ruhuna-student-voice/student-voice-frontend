@@ -4,7 +4,7 @@ import axios from 'axios';
 const API_URL = 'http://127.0.0.1:8000/api/officer';
 const PER_PAGE = 15;
 
-export const EMPTY_FILTERS = { search: '', status: '', priority: '' };
+export const EMPTY_FILTERS = { search: '', status: '', priority: '', sort: 'urgent' };
 
 const EMPTY_STATS = { open: 0, under_investigation: 0, awaiting_decision: 0, resolved_this_month: 0 };
 const EMPTY_META = { current_page: 1, last_page: 1, total: 0, from: null, to: null };
@@ -19,6 +19,9 @@ const mapCase = (item) => ({
     updated: item.updated_at ? item.updated_at.split('T')[0] : '',
     description: item.description,
     assignedTo: item.assigned_role === 'chairperson' ? 'chairperson' : 'counselling',
+    dueDate: item.due_date,
+    daysLeft: item.days_left,
+    isOverdue: !!item.is_overdue,
 });
 
 export default function useCaseList(type, lockedStatus = '') {
@@ -45,8 +48,9 @@ export default function useCaseList(type, lockedStatus = '') {
     useEffect(() => {
         let cancelled = false;
         setLoading(true);
+        setError('');
 
-        const params = { type, page, per_page: PER_PAGE };
+        const params = { type, page, per_page: PER_PAGE, sort: filters.sort };
         if (debouncedSearch) params.search = debouncedSearch;
         if (effectiveStatus) params.status = effectiveStatus;
         if (filters.priority) params.priority = filters.priority;
@@ -71,7 +75,7 @@ export default function useCaseList(type, lockedStatus = '') {
         return () => {
             cancelled = true;
         };
-    }, [type, page, debouncedSearch, effectiveStatus, filters.priority]);
+    }, [type, page, debouncedSearch, effectiveStatus, filters.priority, filters.sort]);
 
     const changeFilters = (next) => {
         setFilters(next);
