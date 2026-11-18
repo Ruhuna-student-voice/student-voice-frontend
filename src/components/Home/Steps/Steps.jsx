@@ -6,13 +6,13 @@ const steps = [
 
 export default function Steps() {
   return (
-    <ol className="grid list-none grid-cols-1 gap-5 rounded-lg px-3 min-[721px]:grid-cols-3 min-[721px]:gap-8">
+    <ol className="grid list-none grid-cols-1 gap-5 rounded-lg px-3 min-[400px]:grid-cols-3 min-[400px]:gap-8">
       {steps.map((s, i) => (
         <li key={s.title}>
-          <h4 className="mb-1.5 text-[0.9rem] font-semibold text-ink text-justify">
+          <h4 className="mb-1.5 text-[0.9rem] font-semibold text-ink text-center min-[400px]:text-left">
             {String(i + 1).padStart(2, "0")} {s.title}
           </h4>
-          <p className="max-w-[30ch] text-justify text-[0.78rem] text-muted">
+          <p className="max-w-[30ch] text-start text-[0.78rem] text-muted">
             {s.text}
           </p>
         </li>
