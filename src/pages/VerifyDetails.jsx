@@ -156,7 +156,7 @@ export default function VerifyDetails() {
             </p>
 
             {/* show the error only if there is one */}
-            {error && <p className="mb-3 text-xs text-[#a3262f]">{error}</p>}
+            {error && <p className="mb-3 text-xs text-[#e4444f]">{error}</p>}
 
             {/* the button, disabled while loading */}
             <button
