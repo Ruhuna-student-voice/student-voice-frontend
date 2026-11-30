@@ -146,6 +146,7 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
                                             <th className="pb-3">TYPE</th>
                                             <th className="pb-3">STATUS</th>
                                             <th className="pb-3">PRIORITY</th>
+                                            <th className="pb-3">OPENED</th>
                                             <th className="pb-3">DUE</th>
                                             <th className="pb-3">UPDATED</th>
                                         </tr>
@@ -153,14 +154,14 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
                                     <tbody className="divide-y divide-[#f8f8fa] text-sm">
                                         {loading && (
                                             <tr>
-                                                <td colSpan={6} className="py-6 text-center text-xs text-[#716e7a]">
+                                                <td colSpan={7} className="py-6 text-center text-xs text-[#716e7a]">
                                                     Loading cases...
                                                 </td>
                                             </tr>
                                         )}
                                         {!loading && !error && cases.length === 0 && (
                                             <tr>
-                                                <td colSpan={6} className="py-6 text-center text-xs text-[#716e7a]">
+                                                <td colSpan={7} className="py-6 text-center text-xs text-[#716e7a]">
                                                     {hasFilters || isAssignedTab
                                                         ? 'No cases match your search.'
                                                         : 'No cases yet.'}
@@ -203,6 +204,7 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
                                                             {item.priority || 'Medium'}
                                                         </span>
                                                     </td>
+                                                    <td className="py-4 text-xs text-[#a19fa8]">{item.opened}</td>
                                                     <td className="py-4">
                                                         <DueCell item={item} />
                                                     </td>

@@ -16,6 +16,7 @@ const mapCase = (item) => ({
     type: item.type,
     status: item.status,
     priority: item.priority,
+    opened: item.created_at ? item.created_at.split('T')[0] : '',
     updated: item.updated_at ? item.updated_at.split('T')[0] : '',
     description: item.description,
     assignedTo: item.assigned_role === 'chairperson' ? 'chairperson' : 'counselling',
