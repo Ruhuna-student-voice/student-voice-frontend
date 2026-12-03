@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import logo from '../assets/logo.jpeg'
 
 export default function Header() {
@@ -18,9 +18,9 @@ export default function Header() {
         >
           Track a case
         </NavLink>
-        <button type="button" className="btn btn--soft">
+        <Link to="/staff-login" className="btn btn--soft">
           Staff login
-        </button>
+        </Link>
       </nav>
     </header>
   )

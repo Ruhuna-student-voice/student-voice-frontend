@@ -8,6 +8,9 @@ export default function TrackCase() {
   const [code, setCode] = useState('')
   const [codeSent, setCodeSent] = useState(false)
   const [error, setError] = useState('')
+  const [recoverOpen, setRecoverOpen] = useState(false)
+  const [recoverEmail, setRecoverEmail] = useState('')
+  const [recoverMessage, setRecoverMessage] = useState('')
 
   const sendCode = () => {
     if (!reference.trim() || !email.trim()) {
@@ -85,10 +88,36 @@ export default function TrackCase() {
         {error && <p className="hint hint--error">{error}</p>}
 
         <p className="track__recover">
-          <a href="#recover" onClick={(e) => e.preventDefault()}>
+          <button type="button" onClick={() => setRecoverOpen(true)}>
             Lost your reference? Recover it using your verified email.
-          </a>
+          </button>
         </p>
+        {recoverOpen && (
+          <form
+            className="mt-4 text-left"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setRecoverMessage(
+                recoverEmail.trim()
+                  ? 'If an active case matches this email, the reference will be sent shortly.'
+                  : 'Enter the email used for your submission.'
+              );
+            }}
+          >
+            <label className="field">
+              <span className="field__label">Verified email</span>
+              <input
+                className="input"
+                type="email"
+                value={recoverEmail}
+                onChange={(event) => setRecoverEmail(event.target.value)}
+                placeholder="Enter your verified email"
+              />
+            </label>
+            <button type="submit" className="btn btn--soft">Request reference</button>
+            {recoverMessage && <p className="hint hint--ok">{recoverMessage}</p>}
+          </form>
+        )}
       </form>
     </main>
   )

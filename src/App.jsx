@@ -4,7 +4,8 @@ import {
   Navigate,
   Route,
   Routes,
-  useLocation
+  useLocation,
+  useNavigate
 } from 'react-router-dom';
 
 // Existing Tharusha and Janith components
@@ -30,9 +31,22 @@ import ChairpersonDashboard from './pages/ChairpersonDashboard';
 import DeputyCounsellingDashboard from './pages/DeputyCounsellingDashboard';
 import InvestigationWorkspace from './pages/InvestigationWorkspace';
 
+// Chathuni's customer pages
+import Home from './pages/Home.jsx';
+import VerifyDetails from './pages/VerifyDetails.jsx';
+import OTP from './pages/OTP.jsx';
+import WriteComplaint from './pages/WriteComplaint.jsx';
+import SubmitCase from './pages/SubmitCase.jsx';
+import StaffLogin from './pages/StaffLogin.jsx';
+
+import EngGuideline from './components/Guide/EngGuideline.jsx';
+import SinhalaGuideline from './components/Guide/SinhalaGuideline.jsx';
+import TamilGuideline from './components/Guide/TamilGuideline.jsx';
+
 // Existing staff portal
 function StaffPortal({ dean = false }) {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const [utility, setUtility] = useState(null);
   const [unread, setUnread] = useState(0);
@@ -117,7 +131,10 @@ function StaffPortal({ dean = false }) {
 
           <Button
             className="mt-5"
-            onClick={() => setUtility(null)}
+            onClick={() => {
+              setUtility(null);
+              if (utility === 'Sign out') navigate('/staff-login');
+            }}
           >
             Close
           </Button>
@@ -129,15 +146,22 @@ function StaffPortal({ dean = false }) {
 
 // Supuni's dashboard section
 function SupuniPortal() {
-  const [currentPage, setCurrentPage] = useState('chairperson');
+  const location = useLocation();
+  const navigate = useNavigate();
   const [selectedCase, setSelectedCase] = useState(null);
+
+  const currentPage = location.pathname.includes('/counselling')
+    ? 'counselling'
+    : location.pathname.includes('/investigation')
+      ? 'investigation'
+      : 'chairperson';
 
   const handleNavigateToWorkspace = (caseItem) => {
     if (caseItem) {
       setSelectedCase(caseItem);
     }
 
-    setCurrentPage('investigation');
+    navigate('/supuni/investigation');
   };
 
   const handleUpdateStatus = (caseId, newStatus) => {
@@ -164,7 +188,7 @@ function SupuniPortal() {
         </span>
 
         <button
-          onClick={() => setCurrentPage('chairperson')}
+          onClick={() => navigate('/supuni/chairperson')}
           className={`px-3 py-1 rounded transition-colors ${
             currentPage === 'chairperson'
               ? 'bg-purple-600 text-white font-bold'
@@ -175,7 +199,7 @@ function SupuniPortal() {
         </button>
 
         <button
-          onClick={() => setCurrentPage('counselling')}
+          onClick={() => navigate('/supuni/counselling')}
           className={`px-3 py-1 rounded transition-colors ${
             currentPage === 'counselling'
               ? 'bg-purple-600 text-white font-bold'
@@ -186,7 +210,7 @@ function SupuniPortal() {
         </button>
 
         <button
-          onClick={() => setCurrentPage('investigation')}
+          onClick={() => navigate('/supuni/investigation')}
           className={`px-3 py-1 rounded transition-colors ${
             currentPage === 'investigation'
               ? 'bg-purple-600 text-white font-bold'
@@ -215,10 +239,10 @@ function SupuniPortal() {
           onUpdateStatus={handleUpdateStatus}
           onUpdatePriority={handleUpdatePriority}
           onBack={() =>
-            setCurrentPage(
+            navigate(
               selectedCase?.assignedTo === 'chairperson'
-                ? 'chairperson'
-                : 'counselling'
+                ? '/supuni/chairperson'
+                : '/supuni/counselling'
             )
           }
         />
@@ -233,10 +257,16 @@ export default function App() {
     <div className="app">
       <Routes>
         {/* Customer pages */}
-        <Route
-          path="/"
-          element={<Navigate to="/track" replace />}
-        />
+        <Route path="/" element={<Home />} />
+
+        <Route path="/verify" element={<VerifyDetails />} />
+        <Route path="/otp" element={<OTP />} />
+        <Route path="/writecase" element={<WriteComplaint />} />
+        <Route path="/submitcase" element={<SubmitCase />} />
+
+        <Route path="/englishGuide" element={<EngGuideline />} />
+        <Route path="/sinhalaGuide" element={<SinhalaGuideline />} />
+        <Route path="/tamilGuide" element={<TamilGuideline />} />
 
         <Route
           path="/track"
@@ -273,6 +303,12 @@ export default function App() {
         <Route
           path="/supuni/*"
           element={<SupuniPortal />}
+        />
+
+        {/* Staff login entry points: role dashboards remain separate until authentication is added */}
+        <Route
+          path="/staff-login"
+          element={<StaffLogin />}
         />
 
         {/* Unknown URLs */}

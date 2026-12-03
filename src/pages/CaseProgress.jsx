@@ -23,6 +23,9 @@ export default function CaseProgress() {
   const [messages, setMessages] = useState(INITIAL_MESSAGES)
   const [draft, setDraft] = useState('')
   const [files, setFiles] = useState([])
+  const [action, setAction] = useState(null)
+  const [actionText, setActionText] = useState('')
+  const [actionSuccess, setActionSuccess] = useState('')
 
   const send = (e) => {
     e.preventDefault()
@@ -130,13 +133,47 @@ export default function CaseProgress() {
         <h2 className="after__title">After a decision is recorded</h2>
         <p className="after__text">Read the outcome, rate your experience, or request reopening with a reason.</p>
         <div className="actions">
-          <button type="button" className="btn btn--primary">
+          <button type="button" className="btn btn--primary" onClick={() => { setAction('feedback'); setActionSuccess(''); }}>
             Provide feedback
           </button>
-          <button type="button" className="btn btn--text">
+          <button type="button" className="btn btn--text" onClick={() => { setAction('reopening'); setActionSuccess(''); }}>
             Request reopening
           </button>
         </div>
+        {action && (
+          <form
+            className="mt-5"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!actionText.trim()) return;
+              setActionSuccess(
+                action === 'feedback'
+                  ? 'Thank you. Your feedback has been recorded.'
+                  : 'Your reopening request has been submitted.'
+              );
+              setActionText('');
+              setAction(null);
+            }}
+          >
+            <label className="field">
+              <span className="field__label">
+                {action === 'feedback' ? 'Your feedback' : 'Reason for reopening'}
+              </span>
+              <input
+                className="input"
+                value={actionText}
+                onChange={(event) => setActionText(event.target.value)}
+                placeholder={action === 'feedback' ? 'Share your experience...' : 'Explain why this case should be reopened...'}
+                required
+              />
+            </label>
+            <div className="actions">
+              <button type="submit" className="btn btn--primary">Submit</button>
+              <button type="button" className="btn btn--text" onClick={() => setAction(null)}>Cancel</button>
+            </div>
+          </form>
+        )}
+        {actionSuccess && <p className="hint hint--ok">{actionSuccess}</p>}
       </section>
     </main>
   )

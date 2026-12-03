@@ -1,7 +1,9 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import logo from '../assets/logo.png'; // Updated to logo.png
 
 export default function Sidebar({ activeRole, activeTab, setActiveTab }) {
+  const navigate = useNavigate();
   const navItems = [
     { id: 'overview', label: 'Overview' },
     { id: 'assigned', label: 'Assigned cases' },
@@ -54,9 +56,9 @@ export default function Sidebar({ activeRole, activeTab, setActiveTab }) {
       {/* Role Footer & Sign out */}
       <div className="pt-4 border-t border-[#f1f1f5]">
         <p className="text-xs font-semibold text-[#1f1926] mb-1 leading-tight">{activeRole}</p>
-        <a href="#signout" onClick={(e) => { e.preventDefault(); alert('Signed out successfully!'); }} className="text-xs text-red-500 hover:underline font-medium">
+        <button type="button" onClick={() => navigate('/staff-login')} className="text-xs text-red-500 hover:underline font-medium">
           Sign out
-        </a>
+        </button>
       </div>
     </aside>
   );

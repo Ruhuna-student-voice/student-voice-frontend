@@ -1,4 +1,4 @@
-
+@'
 # Dependencies
 node_modules/
 
@@ -27,9 +27,12 @@ lerna-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Operating system files
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+'@ | Set-Content -Encoding utf8 .gitignore
