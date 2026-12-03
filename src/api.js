@@ -1,0 +1,95 @@
+const BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
+
+function networkError() {
+    const err = new Error(`Cannot reach the server at ${BASE}. Is Laravel running (php artisan serve)?`);
+    err.status = 0;
+    err.errors = {};
+    return err;
+}
+
+async function request(path, options = {}) {
+    let res;
+
+    try {
+        res = await fetch(`${BASE}${path}`, {
+            ...options,
+            headers: {
+                Accept: 'application/json',
+                ...(options.body ? { 'Content-Type': 'application/json' } : {})
+            }
+        });
+    } catch {
+        throw networkError();
+    }
+
+    const body = await res.json().catch(() => null);
+
+    if (!res.ok) {
+        const err = new Error(body?.message || `Request failed (${res.status})`);
+        err.status = res.status;
+        err.errors = body?.errors || {};
+        throw err;
+    }
+
+    return body;
+}
+
+const area = dean => (dean ? 'dean' : 'deputy-proctor');
+
+// { from: '2026-10-01', to: '' }  ->  '?from=2026-10-01'   (empty values are left out)
+const query = (params = {}) => {
+    const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
+
+    return q ? `?${q}` : '';
+};
+
+export const api = {
+    overview: dean => request(`/${area(dean)}/overview`),
+    cases: (dean, limit = 3) => request(`/${area(dean)}/cases?limit=${limit}`),
+    caseDetail: (dean, id) => request(`/${area(dean)}/cases/${id}`),
+
+    decision: id => request(`/dean/decisions/${id}`),
+    recordDecision: (id, payload) =>
+        request(`/dean/decisions/${id}`, { method: 'POST', body: JSON.stringify(payload) }),
+
+    profile: dean => request(`/${area(dean)}/profile`),
+    updateProfile: (dean, payload) =>
+        request(`/${area(dean)}/profile`, { method: 'PUT', body: JSON.stringify(payload) }),
+
+    messages: dean => request(`/${area(dean)}/messages`),
+    sendMessage: (dean, body) =>
+        request(`/${area(dean)}/messages`, { method: 'POST', body: JSON.stringify({ body }) }),
+    unreadCount: dean => request(`/${area(dean)}/messages/unread-count`),
+
+    report: (dean, params) => request(`/${area(dean)}/reports${query(params)}`),
+
+    // Downloads the PDF and saves it through the browser.
+    downloadReport: async (dean, params) => {
+        let res;
+
+        try {
+            res = await fetch(`${BASE}/${area(dean)}/reports/pdf${query(params)}`, {
+                headers: { Accept: 'application/pdf, application/json' }
+            });
+        } catch {
+            throw networkError();
+        }
+
+        if (!res.ok) {
+            const body = await res.json().catch(() => null);
+            const err = new Error(body?.message || `Could not create the PDF (${res.status})`);
+            err.errors = body?.errors || {};
+            throw err;
+        }
+
+        const blob = await res.blob();
+        const link = document.createElement('a');
+
+        link.href = URL.createObjectURL(blob);
+        link.download = `${area(dean)}-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+};
