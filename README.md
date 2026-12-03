@@ -1,9 +1,8 @@
-
 # Student Voice — Student Grievance and Complaint Management System
 
 Frontend of the Student Voice project for the Faculty of Science, University of Ruhuna.
 
-React implementation of the university complaint management system, including student case tracking and staff dashboards.
+A React-based university complaint management system that includes student verification, complaint submission, case tracking, and staff dashboards.
 
 ## Run on Windows / VS Code
 
@@ -19,16 +18,19 @@ npm run dev
 
 Open the localhost URL printed in the terminal.
 
-## Available Pages
+## Available Features
 
-| Page | URL |
-|---|---|
-| Student Case Tracking | `/track` |
-| Case Progress | `/case/:reference` |
-| Deputy Proctor Dashboard | `/deputy-proctor` |
-| Dean Dashboard | `/dean` |
-| Dean Decision | `/dean/decision/:id` |
-| Supuni Dashboards | `/supuni` |
+- Student welcome page
+- Student details verification
+- Email verification
+- Student complaint submission
+- Student case tracking
+- Case progress
+- Deputy Proctor Dashboard
+- Dean Dashboard
+- Chairperson Dashboard
+- Deputy Counselling Dashboard
+- Investigation Workspace
 
 ## Main Project Structure
 
@@ -40,18 +42,15 @@ Open the localhost URL printed in the terminal.
 - `src/index.css` — Global styles and theme.
 - `public/` — Static assets such as logos and icons.
 
-## Supuni Dashboard Components
-
-- Chairperson Dashboard
-- Deputy Counselling Dashboard
-- Investigation Workspace
-
 ## Backend Integration
 
 Some pages may currently use demonstration data or frontend-only interactions.
 
 Connect the frontend to the authorized backend API for:
+
 - User authentication and authorization.
+- Student details verification.
+- Email verification.
 - Complaint submission and tracking.
 - Case assignment and investigation.
 - Status and priority updates.
