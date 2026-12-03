@@ -151,7 +151,7 @@ export default function OTP() {
           )}
 
           {/* green message, shown only after "Resend code" worked */}
-          {info && <p className="mt-3 text-xs text-green">{info}</p>}
+          {info && <p className="mt-3 text-xs text-plum">{info}</p>}
 
           {/* the main button, disabled while loading */}
           <button
