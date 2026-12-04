@@ -6,7 +6,7 @@ export default function Header() {
     <header className="header">
       <div className="header__brand">
         <img className="header__logo" src={logo} alt="University of Ruhuna emblem" />
-        <span className="header__title">STUDENT VOICE</span>
+        <span className="header__title"><Link to="/">STUDENT VOICE</Link></span>
       </div>
 
       <span className="header__faculty">Faculty of Science · University of Ruhuna</span>

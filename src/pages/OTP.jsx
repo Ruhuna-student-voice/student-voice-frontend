@@ -126,7 +126,7 @@ export default function OTP() {
         {/* the form, onSubmit runs our function above */}
         <form
           onSubmit={onSubmit}
-          className="mx-auto w-full max-w-[560px] rounded-lg bg-card p-6 min-[601px]:p-10"
+          className="mx-auto w-full max-w-[560px] rounded-lg bg-card p-6 min-[601px]:p-10 justify-center"
         >
           <label className="flex flex-col items-center gap-2 text-xs font-semibold">
             Verification code
@@ -145,25 +145,28 @@ export default function OTP() {
 
           {/* red error message, shown only if there is an error */}
           {error && (
-            <p className="mt-3 text-xs text-[#a3262f]" role="alert">
+            <p className="mt-3 text-xs text-[#a3262f] text-center" role="alert">
               {error}
             </p>
           )}
 
           {/* green message, shown only after "Resend code" worked */}
-          {info && <p className="mt-3 text-xs text-plum">{info}</p>}
+          {info && <p className="mt-3 text-xs text-[#a136a5] text-center">{info}</p>}
 
-          {/* the main button, disabled while loading */}
+          <div className="mt-1 flex justify-center">
+             {/* the main button, disabled while loading */}
           <button
             type="submit"
             disabled={loading}
-            className="mt-5 w-full rounded-md bg-lilac px-4 py-2 text-sm font-semibold text-plum-dark transition-colors hover:bg-[#c99ed0] disabled:opacity-50 min-[601px]:w-auto"
+            className="  mt-5 w-full rounded-md bg-lilac px-4 py-2 text-sm font-semibold text-plum-dark transition-colors hover:bg-[#c99ed0] disabled:opacity-50 min-[601px]:w-auto"
           >
             {/* change the text while loading */}
             {loading ? "Checking..." : "Verify & continue"}
           </button>
+          </div>
+         
 
-          <p className="mt-5 text-xs">
+          <p className="mt-5 text-xs text-center">
             {/* sends a new code */}
             <button
               type="button"
@@ -179,7 +182,7 @@ export default function OTP() {
             </Link>
           </p>
 
-          <p className="mt-4 text-xs text-muted">
+          <p className="mt-4 text-xs text-muted text-2xl text-center">
             Incorrect or expired code? Request a new code and try again.
           </p>
         </form>
