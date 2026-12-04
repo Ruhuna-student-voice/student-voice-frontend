@@ -1,3 +1,4 @@
+
 const BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
 
 function networkError() {
@@ -36,13 +37,12 @@ async function request(path, options = {}) {
 
 const area = dean => (dean ? 'dean' : 'deputy-proctor');
 
-// { from: '2026-10-01', to: '' }  ->  '?from=2026-10-01'   (empty values are left out)
 const query = (params = {}) => {
     const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
-
     return q ? `?${q}` : '';
 };
 
+// Existing staff dashboard API
 export const api = {
     overview: dean => request(`/${area(dean)}/overview`),
     cases: (dean, limit = 3) => request(`/${area(dean)}/cases?limit=${limit}`),
@@ -63,7 +63,6 @@ export const api = {
 
     report: (dean, params) => request(`/${area(dean)}/reports${query(params)}`),
 
-    // Downloads the PDF and saves it through the browser.
     downloadReport: async (dean, params) => {
         let res;
 
@@ -93,3 +92,61 @@ export const api = {
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     }
 };
+
+// Chathuni's complaint verification and submission API
+async function chathuniRequest(path, options = {}) {
+    const token = sessionStorage.getItem('sv_token');
+    const isFormData =
+        typeof FormData !== 'undefined' && options.body instanceof FormData;
+
+    let res;
+
+    try {
+        res = await fetch(`${BASE}${path}`, {
+            ...options,
+            headers: {
+                Accept: 'application/json',
+                ...(token && { Authorization: `Bearer ${token}` }),
+                ...(options.body && !isFormData
+                    ? { 'Content-Type': 'application/json' }
+                    : {}),
+                ...options.headers,
+            },
+        });
+    } catch {
+        throw networkError();
+    }
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+        const msg = data.errors
+            ? Object.values(data.errors).flat()[0]
+            : data.message;
+
+        const err = new Error(msg || 'Something went wrong');
+        err.status = res.status;
+        err.errors = data.errors || {};
+        throw err;
+    }
+
+    return data;
+}
+
+const chathuniJson = (body) => ({
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+});
+
+export const sendCode = payload =>
+    chathuniRequest('/verify/send', chathuniJson(payload));
+
+export const checkCode = payload =>
+    chathuniRequest('/verify/check', chathuniJson(payload));
+
+export const submitCase = formData =>
+    chathuniRequest('/complaints', {
+        method: 'POST',
+        body: formData,
+    });

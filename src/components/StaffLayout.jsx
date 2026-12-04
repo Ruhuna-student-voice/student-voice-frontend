@@ -1,10 +1,11 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 // active: 'overview' (default) | 'messages' | 'reports' | 'profile'
 // unread: number of unread messages (shown as a badge next to "Messages")
 export default function StaffLayout({ role, children, onUtility, active = 'overview', unread = 0 }) {
     const dean = role !== 'Deputy Proctor';
-    const base = dean ? '#/dean' : '#/deputy-proctor';
+    const base = dean ? '/dean' : '/deputy-proctor';
 
     const on = 'rounded-lg bg-soft px-3 py-3 font-medium text-primary';
     const off = 'rounded-lg px-3 py-3 font-medium hover:bg-soft';
@@ -30,10 +31,10 @@ export default function StaffLayout({ role, children, onUtility, active = 'overv
                     aria-label="Staff navigation"
                     className="mt-[18px] flex flex-wrap items-start gap-[18px] md:flex-col"
                 >
-                    <a href={base} className={active === 'overview' ? on : off}>Overview</a>
-                    <a href={`${base}#cases`} className={off}>Assigned cases</a>
+                    <Link to={base} className={active === 'overview' ? on : off}>Overview</Link>
+                    <Link to={`${base}#cases`} className={off}>Assigned cases</Link>
 
-                    <a href={`${base}/messages`} className={active === 'messages' ? on : off}>
+                    <Link to={`${base}/messages`} className={active === 'messages' ? on : off}>
                         Messages
                         {unread > 0 &&
                             <span
@@ -43,11 +44,11 @@ export default function StaffLayout({ role, children, onUtility, active = 'overv
                                 {unread}
                             </span>
                         }
-                    </a>
+                    </Link>
 
-                    <a href={`${base}/reports`} className={active === 'reports' ? on : off}>Reports</a>
+                    <Link to={`${base}/reports`} className={active === 'reports' ? on : off}>Reports</Link>
 
-                    <a href={`${base}/profile`} className={active === 'profile' ? on : off}>My profile</a>
+                    <Link to={`${base}/profile`} className={active === 'profile' ? on : off}>My profile</Link>
                 </nav>
 
                 <div className="my-[18px] text-[13px]">

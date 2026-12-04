@@ -1,58 +1,69 @@
-# Student Voice — pages 11, 12 and 15
+# Student Voice — Student Grievance and Complaint Management System
 
-React + Tailwind CSS implementation of the supplied University of Ruhuna Figma screens. Includes the local university logo and Manrope fonts.
+Frontend of the Student Voice project for the Faculty of Science, University of Ruhuna.
+
+A React-based university complaint management system that includes student verification, complaint submission, case tracking, and staff dashboards.
 
 ## Run on Windows / VS Code
 
 1. Install Node.js 20.19+ or 22.12+.
-2. Extract this ZIP and open the `student-voice` folder in VS Code.
-3. Open Terminal → New Terminal and run:
+2. Open the `student-voice-tharusha` folder in VS Code.
+3. Open Terminal → New Terminal.
+4. Run:
 
 ```sh
 npm install
 npm run dev
 ```
 
-Open the localhost URL printed in the terminal. The default page is Deputy Proctor.
+Open the localhost URL printed in the terminal.
 
-| Figma page | Address (default port) | Component |
-|---|---|---|
-| 11 — Deputy Proctor | http://localhost:5173/#/deputy-proctor | src/pages/DeputyProctor.jsx |
-| 12 — Dean | http://localhost:5173/#/dean | src/pages/Dean.jsx |
-| 15 — Dean decision and reopening review | http://localhost:5173/#/dean/decision | src/pages/DeanDecision.jsx |
+## Available Features
 
-On the Dean page, select the reopened case and click **Open assigned case** to reach page 15. With no selection, that button opens page 15 directly.
+- Student welcome page
+- Student details verification
+- Email verification
+- Student complaint submission
+- Student case tracking
+- Case progress
+- Deputy Proctor Dashboard
+- Dean Dashboard
+- Chairperson Dashboard
+- Deputy Counselling Dashboard
+- Investigation Workspace
 
-## Files
+## Main Project Structure
 
-- `src/App.jsx`: hash navigation and shared layout.
-- `src/components/StaffLayout.jsx`: responsive sidebar and university branding.
-- `src/components/UI.jsx`: buttons, badges, modal and heading.
-- `src/pages/Dashboard.jsx`: shared role-specific statistics and case table.
-- `src/pages/DeanDecision.jsx`: required fields, review dialog, confirmation and demo success state.
-- `src/data.js`: Figma example case data.
-- `src/index.css`: Tailwind import and theme tokens.
-- `public/assets/ruhuna-logo.png`: exact 165×165 logo node exported from the design.
+- `src/App.jsx` — Main application routing and page integration.
+- `src/components/` — Reusable UI components and layouts.
+- `src/pages/` — Application pages and dashboards.
+- `src/data.js` — Example data.
+- `src/api.js` — API integration.
+- `src/index.css` — Global styles and theme.
+- `public/` — Static assets such as logos and icons.
 
-## Integrate into your existing frontend
+## Backend Integration
 
-Back up your existing files first. Copy the components, pages, data file and logo into matching directories. Merge the theme definitions into your stylesheet. Install `@fontsource/manrope` and import the font weights shown in `main.jsx`. This project uses Tailwind v4 with `@tailwindcss/vite`; merge that plugin into your existing Vite config if using v4. If your project uses Tailwind v3, add the equivalent theme colors and font family to its config instead of replacing its configuration.
+Some pages may currently use demonstration data or frontend-only interactions.
 
-You can reuse the page components in your existing router. Wrap each page in `StaffLayout` with the appropriate role. Adapt the hash links in the sidebar and Dashboard to your routing setup. Do not replace a working login or App component without merging its existing routes.
+Connect the frontend to the authorized backend API for:
 
-## Backend connection
+- User authentication and authorization.
+- Student details verification.
+- Email verification.
+- Complaint submission and tracking.
+- Case assignment and investigation.
+- Status and priority updates.
+- Decision management.
+- Messages and reports.
 
-This is frontend-only: sample counts/cases are from Figma, no API calls or authentication are included. Confirmed decisions exist only in React memory and reset on refresh. Outcome options are illustrative and should be aligned with the agreed university procedure.
+Enforce permissions and validate all important operations on the backend. Frontend routes alone do not provide security.
 
-Replace demo data with authorized Laravel responses. Submit validated decisions to Laravel before displaying a real success message. Enforce role permissions on the backend, fetch case evidence securely, and wire logout to your authentication flow. Frontend routes do not provide access control.
-
-Messages, Reports, My profile and Sign out show explicit integration notices because those screens/authentication were outside the requested scope. Cases other than the reopened Dean case open a demo summary; page 15 is specifically for FOS-G-2026-0138. No evidence contents were invented.
-
-## Production
+## Build for Production
 
 ```sh
 npm run build
 npm run preview
 ```
 
-Deploy `dist` to your web server. Hash routing does not require server-side route rewrites. The app assumes deployment at the domain root.
+The production files will be generated in the `dist` directory.

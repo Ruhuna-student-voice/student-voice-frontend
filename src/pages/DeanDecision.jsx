@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Heading, Modal } from '../components/UI';
 import { roles } from '../data';
 import { api } from '../api';
@@ -6,6 +7,7 @@ import { api } from '../api';
 const emptyForm = { decision: '', rationale: '', outcome: '' };
 
 export default function DeanDecision({ id = null }) {
+    const navigate = useNavigate();
     const [caseId, setCaseId] = useState(id),
         [data, setData] = useState(null),
         [loadError, setLoadError] = useState(null),
@@ -77,7 +79,7 @@ export default function DeanDecision({ id = null }) {
         return <>
             <Heading role={roles.dean} title="Record a decision" description="" />
             <p role="alert" className="rounded-lg bg-[#fbeaea] p-4 text-[#b04747]">{loadError}</p>
-            <Button secondary className="mt-4" onClick={() => { window.location.hash = '/dean'; }}>
+            <Button secondary className="mt-4" onClick={() => navigate('/dean')}>
                 Back to cases
             </Button>
         </>;

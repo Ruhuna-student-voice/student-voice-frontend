@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button, Badge, Heading, Modal } from '../components/UI';
 import { roles } from '../data';
 import { api } from '../api';
@@ -6,6 +7,7 @@ import { api } from '../api';
 const pad = n => String(n).padStart(2, '0');
 
 export default function Dashboard({ dean = false }) {
+    const navigate = useNavigate();
     const [stats, setStats] = useState([]),
         [cases, setCases] = useState([]),
         [loading, setLoading] = useState(true),
@@ -41,7 +43,7 @@ export default function Dashboard({ dean = false }) {
         if (!target) return;
 
         if (dean) {
-            window.location.hash = `/dean/decision/${target.id}`;
+            navigate(`/dean/decision/${target.id}`);
             return;
         }
 
