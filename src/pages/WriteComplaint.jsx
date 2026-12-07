@@ -124,7 +124,7 @@ export default function WriteCase() {
               type="file"
               multiple
               hidden
-              accept="image/*,.pdf,.doc,.docx"
+              accept="image/*,video/*,.pdf,.doc,.docx"
               onChange={(e) => addFiles(e.target.files)}
             />
 
