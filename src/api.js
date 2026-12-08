@@ -8,6 +8,17 @@ function networkError() {
     return err;
 }
 
+export function clearStaffSession() {
+    sessionStorage.removeItem('sv_staff_token');
+    sessionStorage.removeItem('sv_staff_role');
+    sessionStorage.removeItem('sv_staff_name');
+}
+
+function staffHeaders() {
+    const token = sessionStorage.getItem('sv_staff_token');
+    return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 async function request(path, options = {}) {
     let res;
 
@@ -16,6 +27,7 @@ async function request(path, options = {}) {
             ...options,
             headers: {
                 Accept: 'application/json',
+                ...staffHeaders(),
                 ...(options.body ? { 'Content-Type': 'application/json' } : {})
             }
         });
@@ -44,8 +56,19 @@ const query = (params = {}) => {
 
 // Existing staff dashboard API
 export const api = {
+    staffLogin: (email, password) => request('/staff/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password })
+    }),
+    staffLogout: () => request('/staff/logout', { method: 'POST' }),
+
     overview: dean => request(`/${area(dean)}/overview`),
     cases: (dean, limit = 3) => request(`/${area(dean)}/cases?limit=${limit}`),
+    assignedCases: (dean, page) => request(`/${area(dean)}/cases${query({ page, limit: 15 })}`),
+    resolveAndReturn: (id, comment) => request(`/dean/cases/${id}/resolve-and-return`, {
+        method: 'POST',
+        body: JSON.stringify({ comment })
+    }),
     caseDetail: (dean, id) => request(`/${area(dean)}/cases/${id}`),
 
     decision: id => request(`/dean/decisions/${id}`),
@@ -56,9 +79,13 @@ export const api = {
     updateProfile: (dean, payload) =>
         request(`/${area(dean)}/profile`, { method: 'PUT', body: JSON.stringify(payload) }),
 
-    messages: dean => request(`/${area(dean)}/messages`),
-    sendMessage: (dean, body) =>
-        request(`/${area(dean)}/messages`, { method: 'POST', body: JSON.stringify({ body }) }),
+    messages: (dean, contactId, signal) =>
+        request(`/${area(dean)}/messages${query({ contact_id: contactId })}`, { signal }),
+    sendMessage: (dean, body, contactId) =>
+        request(`/${area(dean)}/messages`, {
+            method: 'POST',
+            body: JSON.stringify({ body, contact_id: contactId })
+        }),
     unreadCount: dean => request(`/${area(dean)}/messages/unread-count`),
 
     report: (dean, params) => request(`/${area(dean)}/reports${query(params)}`),
@@ -68,7 +95,7 @@ export const api = {
 
         try {
             res = await fetch(`${BASE}/${area(dean)}/reports/pdf${query(params)}`, {
-                headers: { Accept: 'application/pdf, application/json' }
+                headers: { Accept: 'application/pdf, application/json', ...staffHeaders() }
             });
         } catch {
             throw networkError();

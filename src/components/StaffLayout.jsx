@@ -13,7 +13,7 @@ export default function StaffLayout({ role, children, onUtility, active = 'overv
     return <div className="min-h-screen md:flex">
         <aside className="shrink-0 border border-line bg-white md:min-h-[1000px] md:w-64">
             <img
-                src="/assets/ruhuna-logo.png"
+                src={`${import.meta.env.BASE_URL}assets/ruhuna-logo.png`}
                 alt="University of Ruhuna"
                 width="165"
                 height="165"
@@ -32,7 +32,7 @@ export default function StaffLayout({ role, children, onUtility, active = 'overv
                     className="mt-[18px] flex flex-wrap items-start gap-[18px] md:flex-col"
                 >
                     <Link to={base} className={active === 'overview' ? on : off}>Overview</Link>
-                    <Link to={`${base}#cases`} className={off}>Assigned cases</Link>
+                    <Link to={`${base}/cases`} className={active === 'cases' ? on : off}>Assigned cases</Link>
 
                     <Link to={`${base}/messages`} className={active === 'messages' ? on : off}>
                         Messages

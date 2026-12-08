@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { api, clearStaffSession } from '../api';
 import Header from '../components/Header/Header';
 
 const roleRoutes = {
@@ -16,12 +17,33 @@ export default function StaffLogin() {
   const [role, setRole] = useState('Deputy Proctor');
   const [error, setError] = useState('');
 
-  const onSubmit = (event) => {
+  const [busy, setBusy] = useState(false);
+  const protectedRole = role === 'Dean' || role === 'Deputy Proctor';
+
+  const onSubmit = async (event) => {
     event.preventDefault();
     setError('');
 
     if (!username.trim() || !password) {
-      setError('Enter your username and password.');
+      setError(protectedRole ? 'Enter your staff email and password.' : 'Enter your username and password.');
+      return;
+    }
+
+    clearStaffSession();
+    if (protectedRole) {
+      setBusy(true);
+      try {
+        const { token, user } = await api.staffLogin(username.trim(), password);
+        const actualRole = user.role === 'dean' ? 'Dean' : 'Deputy Proctor';
+        sessionStorage.setItem('sv_staff_token', token);
+        sessionStorage.setItem('sv_staff_role', actualRole);
+        sessionStorage.setItem('sv_staff_name', user.name);
+        navigate(roleRoutes[actualRole], { replace: true });
+      } catch (err) {
+        setError(Object.values(err.errors || {}).flat()[0] || err.message);
+      } finally {
+        setBusy(false);
+      }
       return;
     }
 
@@ -52,11 +74,11 @@ export default function StaffLogin() {
         >
           <div className="flex flex-col gap-5">
             <label className="flex flex-col gap-2 text-xs font-semibold text-ink">
-              Staff username
+              {protectedRole ? 'Staff email' : 'Staff username'}
               <input
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
-                placeholder="Enter your username"
+                placeholder={protectedRole ? 'Enter your staff email' : 'Enter your username'}
                 autoComplete="username"
                 className={inputClass}
               />
@@ -97,6 +119,7 @@ export default function StaffLogin() {
 
             <button
               type="submit"
+              disabled={busy}
               className="rounded-md bg-lilac px-5 py-3 text-sm font-semibold text-plum-dark transition-colors hover:bg-[#c99ed0]"
             >
               Sign in

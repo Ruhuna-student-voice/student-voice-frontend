@@ -19,12 +19,13 @@ import CaseProgress from './pages/CaseProgress.jsx';
 import DeputyProctor from './pages/DeputyProctor';
 import Dean from './pages/Dean';
 import DeanDecision from './pages/DeanDecision';
+import AssignedCases from './pages/AssignedCases';
 import Profile from './pages/Profile';
 import Messages from './pages/Messages';
 import Reports from './pages/Reports';
 
 import { roles } from './data';
-import { api } from './api';
+import { api, clearStaffSession } from './api';
 
 // Supuni's components
 import ChairpersonDashboard from './pages/ChairpersonDashboard';
@@ -43,7 +44,16 @@ import EngGuideline from './components/Guide/EngGuideline.jsx';
 import SinhalaGuideline from './components/Guide/SinhalaGuideline.jsx';
 import TamilGuideline from './components/Guide/TamilGuideline.jsx';
 
-// Existing staff portal
+function ProtectedStaffPortal({ dean = false }) {
+  const role = sessionStorage.getItem('sv_staff_role');
+  const expectedRole = dean ? 'Dean' : 'Deputy Proctor';
+  if (!sessionStorage.getItem('sv_staff_token') || role !== expectedRole) {
+    return <Navigate to="/staff-login" replace />;
+  }
+
+  return <StaffPortal dean={dean} />;
+}
+
 function StaffPortal({ dean = false }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -56,6 +66,7 @@ function StaffPortal({ dean = false }) {
   const profile = path.endsWith('/profile');
   const messages = path.endsWith('/messages');
   const reports = path.endsWith('/reports');
+  const assignedPath = path.match(/^\/(dean|deputy-proctor)\/cases(?:\/(\d+))?\/?$/);
 
   const decisionMatch = path.match(/\/decision\/(\d+)/);
   const decisionId = decisionMatch?.[1] ?? null;
@@ -70,7 +81,12 @@ function StaffPortal({ dean = false }) {
             setUnread(result.count);
           }
         })
-        .catch(() => {});
+        .catch(error => {
+          if (!cancelled && error.status === 401) {
+            clearStaffSession();
+            navigate('/staff-login', { replace: true });
+          }
+        });
     };
 
     check();
@@ -81,7 +97,7 @@ function StaffPortal({ dean = false }) {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [dean, path]);
+  }, [dean, navigate, path]);
 
   let page;
 
@@ -91,7 +107,9 @@ function StaffPortal({ dean = false }) {
     page = <Messages key={dean ? 'dean' : 'proctor'} dean={dean} />;
   } else if (profile) {
     page = <Profile key={dean ? 'dean' : 'proctor'} dean={dean} />;
-  } else if (decisionId && dean) {
+  } else if (assignedPath) {
+    page = <AssignedCases key={path} dean={dean} caseId={assignedPath[2]} />;
+  } else if (dean && (decisionId || path.endsWith('/decision'))) {
     page = <DeanDecision key={decisionId} id={decisionId} />;
   } else if (dean) {
     page = <Dean />;
@@ -105,7 +123,7 @@ function StaffPortal({ dean = false }) {
       ? 'messages'
       : profile
         ? 'profile'
-        : 'overview';
+        : assignedPath ? 'cases' : 'overview';
 
   return (
     <>
@@ -125,18 +143,29 @@ function StaffPortal({ dean = false }) {
         >
           <p className="text-muted">
             {utility === 'Sign out'
-              ? 'Authentication is not connected yet. Connect your logout endpoint here.'
+              ? 'Sign out of your staff account?'
               : `${utility} is outside the currently integrated pages. Connect this navigation item to its page.`}
           </p>
 
           <Button
             className="mt-5"
-            onClick={() => {
-              setUtility(null);
-              if (utility === 'Sign out') navigate('/staff-login');
+            onClick={async () => {
+              if (utility !== 'Sign out') {
+                setUtility(null);
+                return;
+              }
+
+              try {
+                await api.staffLogout();
+              } catch {
+                // Clear this browser session even when the server is unavailable.
+              } finally {
+                clearStaffSession();
+                navigate('/staff-login', { replace: true });
+              }
             }}
           >
-            Close
+            {utility === 'Sign out' ? 'Sign out' : 'Close'}
           </Button>
         </Modal>
       )}
@@ -291,12 +320,12 @@ export default function App() {
         {/* Janith's staff pages */}
         <Route
           path="/deputy-proctor/*"
-          element={<StaffPortal />}
+          element={<ProtectedStaffPortal />}
         />
 
         <Route
           path="/dean/*"
-          element={<StaffPortal dean />}
+          element={<ProtectedStaffPortal dean />}
         />
 
         {/* Supuni's dashboard pages */}

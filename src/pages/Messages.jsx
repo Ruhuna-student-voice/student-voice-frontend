@@ -25,50 +25,65 @@ const initials = name =>
 export default function Messages({ dean = false }) {
     const [thread, setThread] = useState(null),
         [error, setError] = useState(null),
+        [contactId, setContactId] = useState(''),
         [text, setText] = useState(''),
         [sending, setSending] = useState(false),
         [sendError, setSendError] = useState(null);
 
-    const box = useRef(null),
-        lastCount = useRef(0);
+    const box = useRef(null);
+    const pendingLoad = useRef(null);
+    const activeThread = thread?.other &&
+        (!contactId || String(thread.other.id) === contactId) ? thread : null;
+    const lastMessageId = activeThread?.messages.at(-1)?.id;
+    const activeContactId = activeThread?.other.id;
 
-    const load = useCallback(
-        () =>
-            api.messages(dean)
-                .then(r => { setThread(r.data); setError(null); })
-                .catch(e => setError(e.message)),
-        [dean]
-    );
+    const load = useCallback(async () => {
+        pendingLoad.current?.abort();
+        const controller = new AbortController();
+        pendingLoad.current = controller;
+        try {
+            const response = await api.messages(dean, contactId, controller.signal);
+            if (!controller.signal.aborted) {
+                setThread(response.data);
+                setError(null);
+            }
+        } catch (err) {
+            if (!controller.signal.aborted) setError(err.message);
+        }
+    }, [dean, contactId]);
 
-    // Load now, then check for new messages every 5 seconds.
     useEffect(() => {
         load();
         const timer = setInterval(load, 5000);
-
-        return () => clearInterval(timer);
+        return () => {
+            clearInterval(timer);
+            pendingLoad.current?.abort();
+        };
     }, [load]);
 
-    // Scroll to the newest message when the number of messages changes.
     useEffect(() => {
-        const count = thread?.messages.length ?? 0;
+        if (box.current) box.current.scrollTop = box.current.scrollHeight;
+    }, [activeContactId, lastMessageId]);
 
-        if (count !== lastCount.current) {
-            lastCount.current = count;
-            if (box.current) box.current.scrollTop = box.current.scrollHeight;
-        }
-    }, [thread]);
+    const chooseContact = event => {
+        setContactId(event.target.value);
+        setThread(current => current && { ...current, other: null, messages: [] });
+        setText('');
+        setSendError(null);
+        setError(null);
+    };
 
     const send = async e => {
         e?.preventDefault();
 
         const body = text.trim();
-        if (!body || sending) return;
+        if (!body || sending || !activeThread) return;
 
         setSending(true);
         setSendError(null);
 
         try {
-            await api.sendMessage(dean, body);
+            await api.sendMessage(dean, body, activeThread.other.id);
             setText('');
             await load();
         } catch (err) {
@@ -95,19 +110,46 @@ export default function Messages({ dean = false }) {
 
         {!thread && !error && <p className="text-muted">Loading messages…</p>}
 
-        {thread &&
+        {thread?.contacts.length > 1 &&
+            <label className="mb-4 block max-w-lg text-sm font-semibold">
+                {dean ? 'Choose a Deputy Proctor' : 'Choose a Dean'}
+                <select
+                    value={contactId}
+                    onChange={chooseContact}
+                    disabled={sending}
+                    className={field + ' mt-2'}
+                >
+                    <option value="">Select a recipient</option>
+                    {thread.contacts.map(contact =>
+                        <option key={contact.id} value={contact.id}>
+                            {contact.name} ({contact.email}){contact.unread_count ? ` · ${contact.unread_count} unread` : ''}
+                        </option>
+                    )}
+                </select>
+            </label>
+        }
+
+        {thread?.contacts.length === 0 &&
+            <p className="text-muted">No {dean ? 'Deputy Proctor' : 'Dean'} accounts are available for messaging.</p>
+        }
+
+        {thread && contactId && !activeThread && !error &&
+            <p className="text-muted">Loading conversation…</p>
+        }
+
+        {activeThread &&
             <section className="overflow-hidden rounded-lg bg-white">
                 <header className="flex items-center gap-4 border-b border-line p-6">
                     <div
                         aria-hidden="true"
                         className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-soft font-bold text-primary"
                     >
-                        {initials(thread.other.name)}
+                        {initials(activeThread.other.name)}
                     </div>
 
                     <div className="min-w-0">
-                        <h2 className="break-words text-lg font-bold">{thread.other.name}</h2>
-                        <p className="text-xs text-muted">{thread.other.title}</p>
+                        <h2 className="break-words text-lg font-bold">{activeThread.other.name}</h2>
+                        <p className="text-xs text-muted">{activeThread.other.title}</p>
                     </div>
                 </header>
 
@@ -116,13 +158,13 @@ export default function Messages({ dean = false }) {
                     aria-live="polite"
                     className="flex h-[420px] flex-col gap-3 overflow-y-auto p-6"
                 >
-                    {thread.messages.length === 0 &&
+                    {activeThread.messages.length === 0 &&
                         <p className="m-auto text-center text-muted">
                             No messages yet. Write the first message below.
                         </p>
                     }
 
-                    {thread.messages.map(m =>
+                    {activeThread.messages.map(m =>
                         <div
                             key={m.id}
                             className={`max-w-[80%] ${m.mine ? 'self-end text-right' : 'self-start'}`}
@@ -153,7 +195,7 @@ export default function Messages({ dean = false }) {
                                     send();
                                 }
                             }}
-                            placeholder={`Write a message to ${thread.other.name}…`}
+                            placeholder={`Write a message to ${activeThread.other.name}…`}
                             className={field}
                         />
                     </label>
