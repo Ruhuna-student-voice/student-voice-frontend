@@ -1,7 +1,7 @@
 // import the tools we need from react
 import { useState } from "react";
 // Link = clickable link, useLocation = read data from the last page, useNavigate = go to another page
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 // the top bar of the page
 import Header from "../components/Header/Header";
 // submitCase talks to the backend (from src/api.js)
@@ -30,6 +30,14 @@ export default function ReviewCase() {
   const [error, setError] = useState("");
   // loading = true while we wait for the backend
   const [loading, setLoading] = useState(false);
+
+  if (!reference && !sessionStorage.getItem("sv_token")) {
+    return <Navigate to="/verify" replace />;
+  }
+
+  if (!state) {
+    return <Navigate to="/writecase" replace />;
+  }
 
   // runs when the student clicks "Submit case"
   const onSubmit = async () => {
@@ -152,10 +160,9 @@ export default function ReviewCase() {
                   {loading ? "Submitting..." : "Submit case"}
                 </button>
 
-                {/* go back one page to edit */}
                 <button
                   type="button"
-                  onClick={() => navigate(-1)}
+                  onClick={() => navigate("/writecase", { replace: true, state })}
                   className="rounded-md bg-lilac-soft px-6 py-3 text-sm font-semibold text-plum-dark transition-colors hover:bg-[#e0c8e5]"
                 >
                   Edit details

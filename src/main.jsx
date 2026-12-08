@@ -1,7 +1,7 @@
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter, HashRouter } from 'react-router-dom';
 
 import '@fontsource/manrope/400.css';
 import '@fontsource/manrope/500.css';
@@ -13,10 +13,11 @@ import App from './App.jsx';
 import './styles.css';
 import './index.css';
 
+// Keep deep links usable on GitHub Pages, which serves only static files.
+const app = import.meta.env.BASE_URL === '/'
+  ? <BrowserRouter><App /></BrowserRouter>
+  : <HashRouter><App /></HashRouter>;
+
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </StrictMode>
+  <StrictMode>{app}</StrictMode>
 );

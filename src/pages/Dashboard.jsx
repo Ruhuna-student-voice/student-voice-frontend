@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Badge, Heading, Modal } from '../components/UI';
 import { roles } from '../data';
@@ -18,10 +18,6 @@ export default function Dashboard({ dean = false }) {
 
     useEffect(() => {
         let cancelled = false;
-
-        setLoading(true); 
-        setError(null);
-        setSelectedId(null);
 
         Promise.all([api.overview(dean), api.cases(dean, 3)])
             .then(([overview, list]) => {

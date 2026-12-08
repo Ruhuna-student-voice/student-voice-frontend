@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import Sidebar from '../components/Sidebar';
-
-const API_URL = 'http://127.0.0.1:8000/api/officer';
+import { API_BASE_URL } from '../api';
 
 const STATUS_OPTIONS = [
     'Submitted',
@@ -30,9 +29,9 @@ const formatSize = (bytes) =>
         ? `${(bytes / 1048576).toFixed(1)} MB`
         : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
-export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpdatePriority, onBack }) {
+export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
     const [detail, setDetail] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(Boolean(caseId));
     const [error, setError] = useState('');
     const [tab, setTab] = useState('overview');
     const [status, setStatus] = useState('');
@@ -43,19 +42,15 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpd
     const [saving, setSaving] = useState(false);
     const [priority, setPriority] = useState('Medium');
 
-    const caseId = caseData?.id;
+    const caseUrl = `${API_BASE_URL}/officer/complaints/${encodeURIComponent(caseId)}`;
     const roleName =
-        caseData?.assignedTo === 'chairperson'
+        assignedTo === 'chairperson'
             ? 'Grievance Community Chairperson'
             : 'Deputy Counselling Student Community';
 
-    const loadDetail = useCallback(() => {
-        if (!caseId) {
-            setLoading(false);
-            return;
-        }
+    const loadDetail = useCallback((signal) => {
         axios
-            .get(`${API_URL}/complaints/${caseId}`)
+            .get(caseUrl, { signal })
             .then((res) => {
                 setDetail(res.data);
                 setStatus(res.data.status);
@@ -64,22 +59,25 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpd
                 setLoading(false);
             })
             .catch(() => {
+                if (signal?.aborted) return;
                 setError('Could not load case details. Please check that the backend is running.');
                 setLoading(false);
             });
-    }, [caseId]);
+    }, [caseUrl]);
 
     useEffect(() => {
-        loadDetail();
-    }, [loadDetail]);
+        if (!caseId) return;
+        const controller = new AbortController();
+        loadDetail(controller.signal);
+        return () => controller.abort();
+    }, [caseId, loadDetail]);
 
     const runStatusUpdate = (newStatus, extra, successMessage) => {
         setSaving(true);
         setMessage('');
         return axios
-            .patch(`${API_URL}/complaints/${caseId}/status`, { status: newStatus, ...extra })
+            .patch(`${caseUrl}/status`, { status: newStatus, ...extra })
             .then(() => {
-                if (onUpdateStatus) onUpdateStatus(caseId, newStatus);
                 setMessage(successMessage);
                 loadDetail();
                 return true;
@@ -136,7 +134,7 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpd
         setSaving(true);
         setMessage('');
         axios
-            .post(`${API_URL}/complaints/${caseId}/notes`, { note })
+            .post(`${caseUrl}/notes`, { note })
             .then(() => {
                 setNote('');
                 setMessage('Internal note saved.');
@@ -148,7 +146,7 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpd
 
     const handleViewFile = (f) => {
     axios
-        .get(`${API_URL}/complaints/${caseId}/files/${f.id}`, { responseType: 'blob' })
+        .get(`${caseUrl}/files/${f.id}`, { responseType: 'blob' })
         .then((res) => {
             const type = res.headers['content-type'] || 'application/octet-stream';
             const url = URL.createObjectURL(new Blob([res.data], { type }));
@@ -173,9 +171,8 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpd
     setSaving(true);
     setMessage('');
     axios
-        .patch(`${API_URL}/complaints/${caseId}/priority`, { priority })
+        .patch(`${caseUrl}/priority`, { priority })
         .then(() => {
-            if (onUpdatePriority) onUpdatePriority(caseId, priority);
             setMessage('Priority updated.');
             loadDetail();
         })

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Sidebar from './Sidebar';
 import CaseFilters, { Pagination } from './CaseFilters';
 import useCaseList from '../hooks/useCaseList';
@@ -81,6 +81,11 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
 
     const hasFilters = filters.search || filters.status || filters.priority;
 
+    const changeTab = (tab) => {
+        if ((tab === 'assigned') !== isAssignedTab) goToPage(1);
+        setActiveTab(tab);
+    };
+
     const handleOpenWorkspace = (caseItem) => {
         if (onNavigateToWorkspace && caseItem) {
             onNavigateToWorkspace(caseItem);
@@ -89,7 +94,7 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
 
     return (
         <div className="flex min-h-screen bg-[#D7AADB] text-left">
-            <Sidebar activeRole={config.role} activeTab={activeTab} setActiveTab={setActiveTab} />
+            <Sidebar activeRole={config.role} activeTab={activeTab} setActiveTab={changeTab} />
 
             <main className="flex-1 p-10 max-w-6xl">
                 <div className="mb-8">

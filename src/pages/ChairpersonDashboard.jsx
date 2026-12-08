@@ -1,4 +1,3 @@
-import React from 'react';
 import OfficerDashboard from '../components/OfficerDashboard';
 
 const CONFIG = {

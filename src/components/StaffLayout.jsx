@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 
 // active: 'overview' (default) | 'messages' | 'reports' | 'profile'
@@ -13,7 +12,7 @@ export default function StaffLayout({ role, children, onUtility, active = 'overv
     return <div className="min-h-screen md:flex">
         <aside className="shrink-0 border border-line bg-white md:min-h-[1000px] md:w-64">
             <img
-                src="/assets/ruhuna-logo.png"
+                src={`${import.meta.env.BASE_URL}assets/ruhuna-logo.png`}
                 alt="University of Ruhuna"
                 width="165"
                 height="165"

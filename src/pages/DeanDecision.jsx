@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Heading, Modal } from '../components/UI';
 import { roles } from '../data';
@@ -37,14 +37,15 @@ export default function DeanDecision({ id = null }) {
         return () => { cancelled = true; };
     }, [caseId]);
 
-    const load = () =>
+    const load = useCallback(() =>
         api.decision(caseId)
             .then(r => { setData(r.data); setLoadError(null); })
-            .catch(e => setLoadError(e.message));
+            .catch(e => setLoadError(e.message)),
+    [caseId]);
 
     useEffect(() => {
         if (caseId) load();
-    }, [caseId]);
+    }, [caseId, load]);
 
     const change = e => {
         setSaved(false);

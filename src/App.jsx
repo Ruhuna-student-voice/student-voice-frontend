@@ -5,7 +5,8 @@ import {
   Route,
   Routes,
   useLocation,
-  useNavigate
+  useNavigate,
+  useSearchParams
 } from 'react-router-dom';
 
 // Existing Tharusha and Janith components
@@ -148,7 +149,9 @@ function StaffPortal({ dean = false }) {
 function SupuniPortal() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [selectedCase, setSelectedCase] = useState(null);
+  const [searchParams] = useSearchParams();
+  const caseId = searchParams.get('case');
+  const assignedTo = searchParams.get('assignedTo');
 
   const currentPage = location.pathname.includes('/counselling')
     ? 'counselling'
@@ -157,27 +160,9 @@ function SupuniPortal() {
       : 'chairperson';
 
   const handleNavigateToWorkspace = (caseItem) => {
-    if (caseItem) {
-      setSelectedCase(caseItem);
-    }
-
-    navigate('/supuni/investigation');
-  };
-
-  const handleUpdateStatus = (caseId, newStatus) => {
-    setSelectedCase(prev =>
-      prev && prev.id === caseId.toString()
-        ? { ...prev, status: newStatus }
-        : prev
-    );
-  };
-
-  const handleUpdatePriority = (caseId, newPriority) => {
-    setSelectedCase(prev =>
-      prev && prev.id === caseId.toString()
-        ? { ...prev, priority: newPriority }
-        : prev
-    );
+    if (!caseItem) return;
+    const query = new URLSearchParams({ case: caseItem.id, assignedTo: caseItem.assignedTo });
+    navigate(`/supuni/investigation?${query}`);
   };
 
   return (
@@ -235,12 +220,12 @@ function SupuniPortal() {
 
       {currentPage === 'investigation' && (
         <InvestigationWorkspace
-          caseData={selectedCase}
-          onUpdateStatus={handleUpdateStatus}
-          onUpdatePriority={handleUpdatePriority}
+          key={caseId}
+          caseId={caseId}
+          assignedTo={assignedTo}
           onBack={() =>
             navigate(
-              selectedCase?.assignedTo === 'chairperson'
+              assignedTo === 'chairperson'
                 ? '/supuni/chairperson'
                 : '/supuni/counselling'
             )

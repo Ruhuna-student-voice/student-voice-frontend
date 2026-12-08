@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header/Header";
 
 
@@ -14,12 +14,13 @@ const types = [
 
 export default function WriteCase() {
   const navigate = useNavigate();
+  const { state: draft } = useLocation();
   const fileRef = useRef(null);
 
-  const [type, setType] = useState("complaint");
-  const [subject, setSubject] = useState("");
-  const [description, setDescription] = useState("");
-  const [files, setFiles] = useState([]);
+  const [type, setType] = useState(draft?.type ?? "complaint");
+  const [subject, setSubject] = useState(draft?.subject ?? "");
+  const [description, setDescription] = useState(draft?.description ?? "");
+  const [files, setFiles] = useState(draft?.files ?? []);
 
   const addFiles = (list) => setFiles((prev) => [...prev, ...Array.from(list)]);
   const removeFile = (i) => setFiles((prev) => prev.filter((_, idx) => idx !== i));

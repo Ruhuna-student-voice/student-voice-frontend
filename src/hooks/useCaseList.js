@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../api';
 
-const API_URL = 'http://127.0.0.1:8000/api/officer';
 const PER_PAGE = 15;
 
 export const EMPTY_FILTERS = { search: '', status: '', priority: '', sort: 'urgent' };
@@ -29,13 +29,14 @@ export default function useCaseList(type, lockedStatus = '') {
     const [filters, setFilters] = useState(EMPTY_FILTERS);
     const [debouncedSearch, setDebouncedSearch] = useState('');
     const [page, setPage] = useState(1);
-    const [cases, setCases] = useState([]);
-    const [stats, setStats] = useState(EMPTY_STATS);
-    const [meta, setMeta] = useState(EMPTY_META);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [result, setResult] = useState(null);
 
-    const effectiveStatus = lockedStatus || filters.status;
+    const params = new URLSearchParams({ type, page, per_page: PER_PAGE, sort: filters.sort });
+    if (debouncedSearch) params.set('search', debouncedSearch);
+    const status = lockedStatus || filters.status;
+    if (status) params.set('status', status);
+    if (filters.priority) params.set('priority', filters.priority);
+    const url = `${API_BASE_URL}/officer/complaints?${params}`;
 
     useEffect(() => {
         const timer = setTimeout(() => setDebouncedSearch(filters.search.trim()), 500);
@@ -43,45 +44,41 @@ export default function useCaseList(type, lockedStatus = '') {
     }, [filters.search]);
 
     useEffect(() => {
-        setPage(1);
-    }, [lockedStatus]);
-
-    useEffect(() => {
-        let cancelled = false;
-        setLoading(true);
-        setError('');
-
-        const params = { type, page, per_page: PER_PAGE, sort: filters.sort };
-        if (debouncedSearch) params.search = debouncedSearch;
-        if (effectiveStatus) params.status = effectiveStatus;
-        if (filters.priority) params.priority = filters.priority;
+        const controller = new AbortController();
 
         axios
-            .get(`${API_URL}/complaints`, { params })
+            .get(url, { signal: controller.signal })
             .then((res) => {
-                if (cancelled) return;
-                setCases((res.data.cases || []).map(mapCase));
-                setStats(res.data.stats || EMPTY_STATS);
-                setMeta(res.data.meta || EMPTY_META);
-                setError('');
+                if (controller.signal.aborted) return;
+                setResult({
+                    url,
+                    cases: (res.data.cases || []).map(mapCase),
+                    stats: res.data.stats || EMPTY_STATS,
+                    meta: res.data.meta || EMPTY_META,
+                });
             })
             .catch(() => {
-                if (cancelled) return;
-                setError('Could not load cases. Please check that the backend is running.');
-            })
-            .finally(() => {
-                if (!cancelled) setLoading(false);
+                if (controller.signal.aborted) return;
+                setResult({ url, error: 'Could not load cases. Please check that the backend is running.' });
             });
 
-        return () => {
-            cancelled = true;
-        };
-    }, [type, page, debouncedSearch, effectiveStatus, filters.priority, filters.sort]);
+        return () => controller.abort();
+    }, [url]);
 
     const changeFilters = (next) => {
         setFilters(next);
         setPage(1);
     };
 
-    return { cases, stats, meta, filters, changeFilters, goToPage: setPage, loading, error };
+    const loading = result?.url !== url;
+    return {
+        cases: result?.cases ?? [],
+        stats: result?.stats ?? EMPTY_STATS,
+        meta: result?.meta ?? EMPTY_META,
+        filters,
+        changeFilters,
+        goToPage: setPage,
+        loading,
+        error: loading ? '' : result.error ?? '',
+    };
 }

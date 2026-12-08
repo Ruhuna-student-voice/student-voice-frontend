@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Heading } from '../components/UI';
 import { roles } from '../data';
 import { api } from '../api';
@@ -22,9 +22,6 @@ export default function Profile({ dean = false }) {
 
     useEffect(() => {
         let cancelled = false;
-
-        setLoading(true);
-        setError(null);
 
         api.profile(dean)
             .then(r => {

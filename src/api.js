@@ -1,8 +1,8 @@
 
-const BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
 
 function networkError() {
-    const err = new Error(`Cannot reach the server at ${BASE}. Is Laravel running (php artisan serve)?`);
+    const err = new Error(`Cannot reach the server at ${API_BASE_URL}. Is Laravel running (php artisan serve)?`);
     err.status = 0;
     err.errors = {};
     return err;
@@ -12,7 +12,7 @@ async function request(path, options = {}) {
     let res;
 
     try {
-        res = await fetch(`${BASE}${path}`, {
+        res = await fetch(`${API_BASE_URL}${path}`, {
             ...options,
             headers: {
                 Accept: 'application/json',
@@ -67,7 +67,7 @@ export const api = {
         let res;
 
         try {
-            res = await fetch(`${BASE}/${area(dean)}/reports/pdf${query(params)}`, {
+            res = await fetch(`${API_BASE_URL}/${area(dean)}/reports/pdf${query(params)}`, {
                 headers: { Accept: 'application/pdf, application/json' }
             });
         } catch {
@@ -102,7 +102,7 @@ async function chathuniRequest(path, options = {}) {
     let res;
 
     try {
-        res = await fetch(`${BASE}${path}`, {
+        res = await fetch(`${API_BASE_URL}${path}`, {
             ...options,
             headers: {
                 Accept: 'application/json',

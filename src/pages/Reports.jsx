@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Heading } from '../components/UI';
 import { roles } from '../data';
 import { api } from '../api';
@@ -24,20 +24,28 @@ export default function Reports({ dean = false }) {
         [downloading, setDownloading] = useState(false),
         [downloadError, setDownloadError] = useState(null);
 
-    const load = useCallback(params => {
+    useEffect(() => {
+        let cancelled = false;
+
+        api.report(dean, applied)
+            .then(r => {
+                if (!cancelled) setReport(r.data);
+            })
+            .catch(e => {
+                if (!cancelled) setError(Object.values(e.errors || {}).flat()[0] || e.message);
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
+
+        return () => { cancelled = true; };
+    }, [dean, applied]);
+
+    const load = params => {
         setLoading(true);
         setError(null);
-
-        return api.report(dean, params)
-            .then(r => setReport(r.data))
-            .catch(e => setError(Object.values(e.errors || {}).flat()[0] || e.message))
-            .finally(() => setLoading(false));
-    }, [dean]);
-
-    // Show the report for "all dates" as soon as the page opens.
-    useEffect(() => {
-        load({});
-    }, [load]);
+        setApplied(params);
+    };
 
     const generate = e => {
         e.preventDefault();
@@ -47,16 +55,13 @@ export default function Reports({ dean = false }) {
             return;
         }
 
-        const params = { from, to };
-        setApplied(params);
-        load(params);
+        load({ from, to });
     };
 
     const clear = () => {
         setFrom('');
         setTo('');
-        setApplied({ from: '', to: '' });
-        load({});
+        load({ from: '', to: '' });
     };
 
     const download = async () => {
