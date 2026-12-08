@@ -12,22 +12,11 @@ A React-based university complaint management system that includes student verif
 4. Run:
 
 ```sh
-npm ci
+npm install
 npm run dev
 ```
 
 Open the localhost URL printed in the terminal.
-
-## Presentation demo
-
-Open [http://localhost:5173/?demo=1](http://localhost:5173/?demo=1) after starting the frontend. If Vite prints a different port, use that URL with `?demo=1`. The demo uses fictional records and runs in one browser tab. It simulates email codes and saves changes for that tab across refreshes.
-
-1. **Student** — Choose **Submit a case**, **Use sample details**, then **Send verification code**. Enter `123456`. Choose **Grievance** and **Use sample case and evidence**, then review and submit.
-2. **Chairperson** — Open **Staff sign-in**, select **Grievance Chairperson**, and use **Use sample credentials**. Open the new case by reference. Add an internal note, publish a student-visible progress update, or escalate the case to the Dean.
-3. **Student tracking** — Open **Student home → Track my case → Use latest demo case**. Request the access code and enter `123456` to see the new status and update.
-4. **Dean and Registrar** — Choose the matching role from **Staff sign-in**. The Dean can record an outcome for an escalated case. The Admission Registrar can view the cases and download a sample PDF report.
-
-Choose **Complaint** at submission to demonstrate the Deputy Counselling workflow. **Reset demo** restores the original sample data. Use `?demo=0` to turn off demo mode in the current tab. Enter only fictional details and attach sample evidence when presenting.
 
 ## Available Features
 
@@ -41,7 +30,6 @@ Choose **Complaint** at submission to demonstrate the Deputy Counselling workflo
 - Dean Dashboard
 - Chairperson Dashboard
 - Deputy Counselling Dashboard
-- Admission Registrar Dashboard
 - Investigation Workspace
 
 ## Main Project Structure

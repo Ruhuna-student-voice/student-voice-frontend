@@ -1,78 +1,38 @@
-import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { allDemoCases, sendTrackingCode, verifyTrackingCode } from '../demo/cases';
-import { demoCode, demoEnabled, demoSession, sampleStudent } from '../demo/session';
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 export default function TrackCase() {
-  const navigate = useNavigate();
-  const { state } = useLocation();
-  const lastCase = demoEnabled ? demoSession.read('lastCase') : null;
-  const [reference, setReference] = useState(state?.useLastCase ? lastCase?.reference ?? '' : '');
-  const [email, setEmail] = useState(state?.useLastCase ? lastCase?.email ?? '' : '');
-  const [code, setCode] = useState('');
-  const [codeSent, setCodeSent] = useState(false);
-  const [error, setError] = useState('');
-  const [recoverOpen, setRecoverOpen] = useState(false);
-  const [recoverEmail, setRecoverEmail] = useState('');
-  const [recoverMessage, setRecoverMessage] = useState('');
+  const navigate = useNavigate()
+  const [reference, setReference] = useState('')
+  const [email, setEmail] = useState('')
+  const [code, setCode] = useState('')
+  const [codeSent, setCodeSent] = useState(false)
+  const [error, setError] = useState('')
+  const [recoverOpen, setRecoverOpen] = useState(false)
+  const [recoverEmail, setRecoverEmail] = useState('')
+  const [recoverMessage, setRecoverMessage] = useState('')
 
-  function clearCode() {
-    setCodeSent(false);
-    setCode('');
-    setError('');
-  }
-
-  function fillSample() {
-    const sample = allDemoCases().find(item => item.id === 142);
-    setReference(lastCase?.reference ?? sample.reference_no);
-    setEmail(lastCase?.email ?? sampleStudent.email);
-    clearCode();
-  }
-
-  function requestCode() {
+  const sendCode = () => {
     if (!reference.trim() || !email.trim()) {
-      setError('Enter your case reference number and verified email first.');
-      return;
+      setError('Enter your case reference number and verified email first.')
+      return
     }
-    if (!demoEnabled) {
-      setError('Case tracking is awaiting backend integration.');
-      return;
-    }
-
-    try {
-      sendTrackingCode(reference.trim().toUpperCase(), email.trim().toLowerCase());
-      setCodeSent(true);
-      setError('');
-    } catch (err) {
-      clearCode();
-      setError(err.message);
-    }
+    setError('')
+    setCodeSent(true)
   }
 
-  function viewCase(event) {
-    event.preventDefault();
+  const viewCase = (e) => {
+    e.preventDefault()
     if (!codeSent) {
-      setError('Request an access code first.');
-      return;
+      setError('Request an access code first.')
+      return
     }
-
-    try {
-      const normalized = reference.trim().toUpperCase();
-      verifyTrackingCode(normalized, code);
-      navigate(`/case/${encodeURIComponent(normalized)}`);
-    } catch (err) {
-      setError(err.message);
+    if (code.length !== 6) {
+      setError('Enter the 6-digit access code.')
+      return
     }
-  }
-
-  function recover(event) {
-    event.preventDefault();
-    if (!demoEnabled) {
-      setRecoverMessage('Online reference recovery is currently unavailable.');
-      return;
-    }
-    const match = allDemoCases().find(item => item.email === recoverEmail.trim().toLowerCase());
-    setRecoverMessage(match ? `Most recent demo reference: ${match.reference_no}` : 'No demo case matches this email.');
+    setError('')
+    navigate(`/case/${encodeURIComponent(reference.trim().toUpperCase())}`)
   }
 
   return (
@@ -84,52 +44,83 @@ export default function TrackCase() {
         <form onSubmit={viewCase}>
           <label className="field">
             <span className="field__label">Case reference number</span>
-            <input className="input" placeholder="e.g. FOS-C-2026-0142" value={reference}
-              onChange={(event) => { setReference(event.target.value); clearCode(); }} />
+            <input
+              className="input"
+              type="text"
+              placeholder="e.g. FOS-C-2026-0142"
+              value={reference}
+              onChange={(e) => setReference(e.target.value)}
+            />
           </label>
 
           <label className="field">
             <span className="field__label">Email used for submission</span>
-            <input className="input" type="email" placeholder="Enter your verified email address" value={email}
-              onChange={(event) => { setEmail(event.target.value); clearCode(); }} />
+            <input
+              className="input"
+              type="email"
+              placeholder="Enter your verified email address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </label>
 
-          <div className="flex flex-wrap gap-3">
-            <button type="button" className="btn btn--primary" onClick={requestCode}>Send access code</button>
-            {demoEnabled && <button type="button" className="btn btn--soft" onClick={fillSample}>
-              {lastCase ? 'Use latest demo case' : 'Use sample tracking details'}
-            </button>}
-          </div>
-          {codeSent && <p className="hint hint--ok" role="status">Demo access code <strong>{demoCode}</strong></p>}
+          <button type="button" className="btn btn--primary" onClick={sendCode}>
+            Send access code
+          </button>
+          {codeSent && <p className="hint hint--ok">An access code has been sent to your email.</p>}
 
           <label className="field field--spaced">
             <span className="field__label">Access code</span>
-            <input className="input input--code" inputMode="numeric" maxLength={6} placeholder="——————"
-              value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))} />
+            <input
+              className="input input--code"
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="——————"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+            />
           </label>
-          <button type="submit" className="btn btn--soft">View my case</button>
 
-          {error && <p className="hint hint--error" role="alert">{error}</p>}
+          <button type="submit" className="btn btn--soft">
+            View my case
+          </button>
+
+          {error && <p className="hint hint--error">{error}</p>}
         </form>
 
-        <p className="track__recover">
-          <button type="button" onClick={() => setRecoverOpen(!recoverOpen)} aria-expanded={recoverOpen}>
-            Lost your reference? Recover it using your verified email.
-          </button>
-        </p>
-
-        {recoverOpen && (
-          <form className="mt-4" onSubmit={recover}>
-            <label className="field">
-              <span className="field__label">Verified email</span>
-              <input className="input" type="email" value={recoverEmail} required
-                onChange={(event) => setRecoverEmail(event.target.value)} />
-            </label>
-            <button type="submit" className="btn btn--soft">Request reference</button>
-            {recoverMessage && <p className="hint" role="status">{recoverMessage}</p>}
-          </form>
-        )}
+          <p className="track__recover">
+            <button type="button" onClick={() => setRecoverOpen(true)}>
+              Lost your reference? Recover it using your verified email.
+            </button>
+          </p>
+          {recoverOpen && (
+            <form
+              className="mt-4 text-left"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setRecoverMessage(
+                  recoverEmail.trim()
+                    ? 'Online reference recovery is currently unavailable.'
+                    : 'Enter the email used for your submission.'
+                );
+              }}
+            >
+              <label className="field">
+                <span className="field__label">Verified email</span>
+                <input
+                  className="input"
+                  type="email"
+                  value={recoverEmail}
+                  onChange={(event) => setRecoverEmail(event.target.value)}
+                  placeholder="Enter your verified email"
+                />
+              </label>
+              <button type="submit" className="btn btn--soft">Request reference</button>
+              {recoverMessage && <p className="hint" role="status">{recoverMessage}</p>}
+            </form>
+          )}
       </div>
     </main>
-  );
+  )
 }

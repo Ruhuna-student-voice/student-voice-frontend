@@ -1,11 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import StaffLayout from '../components/StaffLayout';
 import StaffMetrics from '../components/StaffMetrics';
-import { Badge, Heading } from '../components/UI';
-import { demoEnabled } from '../demo/session';
-import { allDemoCases, describeCase } from '../demo/cases';
-import { staffStats } from '../demo/api';
-import Reports from './Reports';
+import { Heading } from '../components/UI';
 
 const base = '/admission-registrar';
 const role = 'Admission registrar';
@@ -22,11 +18,6 @@ export default function AdmissionRegistrar() {
   const { pathname } = useLocation();
   const section = pathname.split('/')[2];
   const subpage = sections[section];
-  const cases = demoEnabled ? allDemoCases() : [];
-
-  if (demoEnabled && section === 'reports') {
-    return <StaffLayout role={role} base={base} active="reports"><Reports registrar /></StaffLayout>;
-  }
 
   return (
     <StaffLayout role={role} base={base} active={subpage ? section : 'overview'}>
@@ -39,7 +30,7 @@ export default function AdmissionRegistrar() {
         <section className="staff-cases"><p className="text-muted">{subpage.detail}</p></section>
       ) : (
         <>
-          <StaffMetrics stats={demoEnabled ? staffStats("registrar", cases) : stats} />
+          <StaffMetrics stats={stats} />
           <section className="staff-cases" id="cases">
             <h2>Cases requiring attention</h2>
             <div className="overflow-x-auto">
@@ -53,18 +44,7 @@ export default function AdmissionRegistrar() {
                   </tr>
                 </thead>
                 <tbody>
-                  {cases.slice(0, 6).map(item => {
-                    const row = describeCase(item);
-                    return (
-                      <tr key={row.id}>
-                        <td><p className="font-bold text-primary">{row.reference}</p>{row.subject}</td>
-                        <td>{row.type}</td>
-                        <td><Badge>{row.status}</Badge></td>
-                        <td>{row.updated}</td>
-                      </tr>
-                    );
-                  })}
-                  {!cases.length && <tr><td colSpan={4} className="text-muted">Registrar case data is unavailable.</td></tr>}
+                  <tr><td colSpan={4} className="text-muted">Registrar case data is unavailable.</td></tr>
                 </tbody>
               </table>
             </div>

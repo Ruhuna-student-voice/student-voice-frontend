@@ -15,7 +15,7 @@
   --color-plum-dark: var(--color-ink);
   --color-lilac: var(--color-action);
   --color-lilac-soft: var(--color-soft);
-  --font-sans: 'Manrope', 'Noto Sans Sinhala', 'Noto Sans Tamil', 'Nirmala UI', system-ui, sans-serif;
+  --font-sans: 'Manrope', sans-serif;
 }
 
 body {

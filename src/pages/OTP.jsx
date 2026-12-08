@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import StudentFormLayout from "../components/StudentFormLayout";
 import { checkCode, sendCode } from "../api";
-import { demoCode, demoEnabled, studentSession } from "../demo/session";
 
 export default function OTP() {
   const navigate = useNavigate();
@@ -36,7 +35,7 @@ export default function OTP() {
     setInfo("");
 
     if (otp.length !== 6) {
-      setError("Enter the six-digit verification code.");
+      setError("Enter the 6-digit code we sent to your email.");
       return;
     }
 
@@ -45,9 +44,9 @@ export default function OTP() {
     try {
       const res = await checkCode({ reg_no: details.regNo, code: otp });
 
-      studentSession.write("token", res.token);
+      sessionStorage.setItem("sv_token", res.token);
 
-      studentSession.write("reg", details.regNo);
+      sessionStorage.setItem("sv_reg", details.regNo);
 
       navigate("/writecase");
     } catch (err) {
@@ -72,7 +71,7 @@ export default function OTP() {
         phone: details.phone,
       });
 
-      setInfo(demoEnabled ? "The demo code is ready to use again." : "A new code has been sent to your email.");
+      setInfo("A new code has been sent to your email.");
     } catch (err) {
 
       setError(err.message);
@@ -83,7 +82,7 @@ export default function OTP() {
     <StudentFormLayout
       step={1}
       title="Verify your email"
-      description={demoEnabled ? "Enter the demo verification code shown below." : `Enter the code sent to ${details.email.replace(/(^.).*(@.*$)/, "$1•••••$2")}.`}
+      description={`Enter the code sent to ${details.email.replace(/(^.).*(@.*$)/, "$1•••••$2")}.`}
     >
 
       <form
@@ -103,8 +102,6 @@ export default function OTP() {
             className="form-input input--code"
           />
         </label>
-
-        {demoEnabled && <p className="mt-3 text-sm text-primary">Demo code <strong>{demoCode}</strong></p>}
 
         {error && (
           <p className="mt-3 text-sm text-[#a3262f]" role="alert">

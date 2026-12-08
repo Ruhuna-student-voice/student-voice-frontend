@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { officerRequest } from '../api';
+import axios from 'axios';
+import { API_BASE_URL } from '../api';
 
 const PER_PAGE = 15;
 
@@ -35,7 +36,7 @@ export default function useCaseList(type, lockedStatus = '') {
     const status = lockedStatus || filters.status;
     if (status) params.set('status', status);
     if (filters.priority) params.set('priority', filters.priority);
-    const url = `/officer/complaints?${params}`;
+    const url = `${API_BASE_URL}/officer/complaints?${params}`;
 
     useEffect(() => {
         const timer = setTimeout(() => setDebouncedSearch(filters.search.trim()), 500);
@@ -45,7 +46,8 @@ export default function useCaseList(type, lockedStatus = '') {
     useEffect(() => {
         const controller = new AbortController();
 
-        officerRequest(url, { signal: controller.signal })
+        axios
+            .get(url, { signal: controller.signal })
             .then((res) => {
                 if (controller.signal.aborted) return;
                 setResult({
