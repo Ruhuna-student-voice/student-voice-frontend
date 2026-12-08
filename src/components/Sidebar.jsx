@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import crest from '../assets/uni-logo.jpeg';
+import { demoEnabled, demoSession } from '../demo/session';
 
 const items = [
   { id: 'overview', label: 'Overview' },
@@ -34,7 +35,7 @@ export default function Sidebar({ role, base, active, onTabChange, unread }) {
         })}
       </nav>
       <p className="staff-sidebar__role">{role}</p>
-      <Link to="/staff-login">Sign out</Link>
+      <Link to="/staff-login" onClick={() => { if (demoEnabled) demoSession.write('role', null); }}>Sign out</Link>
     </aside>
   );
 }

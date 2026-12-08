@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import StudentFormLayout from "../components/StudentFormLayout";
 import { sendCode } from "../api";
+import { demoEnabled, sampleStudent } from "../demo/session";
 
 const inputStyle = "form-input";
 
@@ -38,17 +39,17 @@ export default function VerifyDetails() {
     try {
 
       await sendCode({
-        reg_no: form.regNo.toUpperCase(), // backend needs capital letters (SC/...)
+        reg_no: form.regNo.trim().toUpperCase(), // backend needs capital letters (SC/...)
         full_name: form.fullName.trim(),  // remove extra spaces
-        email: form.email,
+        email: form.email.trim(),
         phone: form.phone,
       });
 
       navigate("/otp", {
         state: {
-          regNo: form.regNo.toUpperCase(),
+          regNo: form.regNo.trim().toUpperCase(),
           fullName: form.fullName.trim(),
-          email: form.email,
+          email: form.email.trim(),
           phone: form.phone,
         },
       });
@@ -110,19 +111,19 @@ export default function VerifyDetails() {
 
         <div className="mt-5">
           <p className="mb-3 text-sm text-muted">
-            We'll send a one-time verification code to your email.
+            {demoEnabled ? 'Use fictional details. The demo displays a verification code on the next screen.' : "We'll send a one-time verification code to your email."}
           </p>
 
           {error && <p className="mb-3 text-xs text-[#a3262f]">{error}</p>}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn btn--primary"
-          >
-
-            {loading ? "Sending..." : "Send verification code"}
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button type="submit" disabled={loading} className="btn btn--primary">
+              {loading ? "Sending..." : "Send verification code"}
+            </button>
+            {demoEnabled && (
+              <button type="button" className="btn btn--soft" onClick={() => setForm(sampleStudent)}>Use sample details</button>
+            )}
+          </div>
         </div>
       </form>
     </StudentFormLayout>

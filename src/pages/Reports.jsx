@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button, Heading } from '../components/UI';
 import { roles } from '../data';
 import { api } from '../api';
+import { demoReport, downloadDemoReport } from '../demo/api';
 
 const pad = n => String(n).padStart(2, '0');
 
@@ -14,7 +15,7 @@ const generated = iso =>
         minute: '2-digit'
     });
 
-export default function Reports({ dean = false }) {
+export default function Reports({ dean = false, registrar = false }) {
     const [from, setFrom] = useState(''),
         [to, setTo] = useState(''),
         [applied, setApplied] = useState({ from: '', to: '' }),
@@ -27,7 +28,10 @@ export default function Reports({ dean = false }) {
     useEffect(() => {
         let cancelled = false;
 
-        api.report(dean, applied)
+        const request = registrar
+            ? Promise.resolve({ data: demoReport('registrar', applied) })
+            : api.report(dean, applied);
+        request
             .then(r => {
                 if (!cancelled) setReport(r.data);
             })
@@ -39,7 +43,7 @@ export default function Reports({ dean = false }) {
             });
 
         return () => { cancelled = true; };
-    }, [dean, applied]);
+    }, [dean, registrar, applied]);
 
     const load = params => {
         setLoading(true);
@@ -69,7 +73,8 @@ export default function Reports({ dean = false }) {
         setDownloadError(null);
 
         try {
-            await api.downloadReport(dean, applied);
+            if (registrar) downloadDemoReport('registrar', applied);
+            else await api.downloadReport(dean, applied);
         } catch (e) {
             setDownloadError(Object.values(e.errors || {}).flat()[0] || e.message);
         } finally {
@@ -81,7 +86,7 @@ export default function Reports({ dean = false }) {
 
     return <>
         <Heading
-            role={dean ? roles.dean : roles.proctor}
+            role={registrar ? 'Admission Registrar' : dean ? roles.dean : roles.proctor}
             title="Reports"
             description="Create a report of your cases and download it as a PDF."
         />
@@ -141,7 +146,7 @@ export default function Reports({ dean = false }) {
             </div>
 
             <p className="mt-3 text-xs text-muted">
-                The PDF matches the report shown below.
+                The PDF includes the summary and cases for the selected period.
             </p>
 
             {downloadError &&

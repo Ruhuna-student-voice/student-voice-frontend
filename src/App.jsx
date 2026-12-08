@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import {
   Navigate,
@@ -12,6 +11,8 @@ import {
 // Existing Tharusha and Janith components
 import Header from './components/Header.jsx';
 import StaffLayout from './components/StaffLayout';
+import DemoBar from './components/DemoBar';
+import { demoEnabled, demoSession } from './demo/session';
 
 import TrackCase from './pages/TrackCase.jsx';
 import CaseProgress from './pages/CaseProgress.jsx';
@@ -131,6 +132,11 @@ function SupuniPortal() {
       ? 'investigation'
       : 'chairperson';
 
+  const role = currentPage === 'investigation' ? assignedTo : currentPage;
+  if (demoEnabled && (!role || demoSession.read('role') !== role)) {
+    return <Navigate to="/staff-login" replace />;
+  }
+
   const handleNavigateToWorkspace = (caseItem) => {
     if (!caseItem) return;
     const query = new URLSearchParams({ case: caseItem.id, assignedTo: caseItem.assignedTo });
@@ -167,10 +173,18 @@ function SupuniPortal() {
   );
 }
 
+function DemoStaffRoute({ role, children }) {
+  if (demoEnabled && demoSession.read('role') !== role) {
+    return <Navigate to="/staff-login" replace />;
+  }
+  return children;
+}
+
 // Main application
 export default function App() {
   return (
-    <div className="app">
+    <div className={demoEnabled ? "app app--demo" : "app"}>
+      {demoEnabled && <DemoBar />}
       <Routes>
         {/* Customer pages */}
         <Route path="/" element={<Home />} />
@@ -207,12 +221,12 @@ export default function App() {
         {/* Janith's staff pages */}
         <Route
           path="/deputy-proctor/*"
-          element={<StaffPortal />}
+          element={<DemoStaffRoute role="proctor"><StaffPortal /></DemoStaffRoute>}
         />
 
         <Route
           path="/dean/*"
-          element={<StaffPortal dean />}
+          element={<DemoStaffRoute role="dean"><StaffPortal dean /></DemoStaffRoute>}
         />
 
         {/* Supuni's dashboard pages */}
@@ -221,7 +235,7 @@ export default function App() {
           element={<SupuniPortal />}
         />
 
-        <Route path="/admission-registrar/*" element={<AdmissionRegistrar />} />
+        <Route path="/admission-registrar/*" element={<DemoStaffRoute role="registrar"><AdmissionRegistrar /></DemoStaffRoute>} />
         <Route
           path="/staff-login"
           element={<StaffLogin />}

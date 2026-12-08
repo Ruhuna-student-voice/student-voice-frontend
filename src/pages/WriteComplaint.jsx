@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import StudentFormLayout from "../components/StudentFormLayout";
+import { demoEnabled } from "../demo/session";
+import { sampleEvidence } from "../demo/pdf";
 
 const inputClass = "form-input";
 
@@ -19,6 +21,15 @@ export default function WriteCase() {
   const [files, setFiles] = useState(draft?.files ?? []);
   const addFiles = (list) => setFiles((prev) => [...prev, ...Array.from(list)]);
   const removeFile = (i) => setFiles((prev) => prev.filter((_, idx) => idx !== i));
+  function fillSample() {
+    const grievance = type === "grievance";
+    setSubject(grievance ? "Request for review of assessment criteria" : "Laboratory access during practical sessions");
+    setDescription(grievance
+      ? "I would like a review of the criteria used to mark our group presentation. I have included the supporting timetable."
+      : "The lab was unavailable during two scheduled practical sessions. Could the faculty arrange replacement sessions?");
+    setFiles([sampleEvidence()]);
+  }
+
   const onSubmit = (e) => {
     e.preventDefault();
 
@@ -93,14 +104,14 @@ export default function WriteCase() {
             + Upload supporting evidence
           </button>
           <p className="mt-3 text-xs text-muted">
-            Select files or drag them here · Images and documents
+            Select files or drag them here · Photos, videos and documents
           </p>
           <input
             ref={fileRef}
             type="file"
             multiple
             hidden
-            accept="image/*,.pdf,.doc,.docx"
+            accept="image/*,video/*,.pdf,.doc,.docx"
             onChange={(e) => addFiles(e.target.files)}
           />
 
@@ -123,13 +134,14 @@ export default function WriteCase() {
           )}
         </div>
 
-        <div>
+        <div className="flex flex-wrap gap-3">
           <button
             type="submit"
             className="btn btn--primary"
           >
             Continue to review
           </button>
+          {demoEnabled && <button type="button" className="btn btn--soft" onClick={fillSample}>Use sample case and evidence</button>}
         </div>
       </form>
     </StudentFormLayout>

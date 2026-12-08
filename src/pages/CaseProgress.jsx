@@ -1,171 +1,154 @@
-import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { recordStatus, replyToCase, reviseCase, trackedCase } from '../demo/cases';
+import { demoEnabled, staffAccounts } from '../demo/session';
 
-const STAGES = [
-  { label: 'Submitted', date: '12 Oct 2026', state: 'done' },
-  { label: 'Assigned', date: '13 Oct 2026', state: 'done' },
-  { label: 'Under review', date: '14 Oct 2026', state: 'current' },
-  { label: 'Decision', state: 'todo' },
-  { label: 'Closed', state: 'todo' },
-]
+const labels = ['Submitted', 'Assigned', 'Under review', 'Decision', 'Closed'];
+const stages = { Submitted: 0, Assigned: 1, Resolved: 3, Closed: 4 };
 
-const INITIAL_MESSAGES = [
-  {
-    id: 1,
-    from: 'REVIEWING TEAM',
-    when: '14 OCT, 10:30 AM',
-    text: 'We have received your complaint and requested the laboratory schedule. Could you confirm the two affected dates?',
-  },
-]
+function formatDate(iso, withTime = false) {
+  if (!iso) return '';
+  const options = { day: 'numeric', month: 'short', year: 'numeric' };
+  if (withTime) Object.assign(options, { hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleString('en-GB', options);
+}
 
 export default function CaseProgress() {
-  const { reference } = useParams()
-  const [messages, setMessages] = useState(INITIAL_MESSAGES)
-  const [draft, setDraft] = useState('')
-  const [files, setFiles] = useState([])
-  const [action, setAction] = useState(null)
-  const [actionText, setActionText] = useState('')
-  const [actionSuccess, setActionSuccess] = useState('')
+  const { reference } = useParams();
+  return <CaseByReference key={reference} reference={reference} />;
+}
 
-  const send = (e) => {
-    e.preventDefault()
-    if (!draft.trim() && files.length === 0) return
-    setMessages((m) => [
-      ...m,
-      {
-        id: Date.now(),
-        from: 'YOU',
-        when: new Date()
-          .toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })
-          .replace(',', '')
-          .toUpperCase(),
-        text: draft.trim(),
-        files: files.map((f) => f.name),
-      },
-    ])
-    setDraft('')
-    setFiles([])
+function CaseByReference({ reference }) {
+  const [item, setItem] = useState(() => demoEnabled ? trackedCase(reference) : null);
+  const [draft, setDraft] = useState('');
+  const [files, setFiles] = useState([]);
+  const [action, setAction] = useState(null);
+  const [reason, setReason] = useState('');
+  const [rating, setRating] = useState('5');
+  const [notice, setNotice] = useState('');
+
+  if (!item) {
+    return (
+      <main className="page page--center">
+        <h1 className="case__title">Case progress</h1>
+        <p className="case__subtitle">Request an access code to view your case.</p>
+        <Link to="/track" className="btn btn--primary">Track a case</Link>
+      </main>
+    );
   }
+
+  const currentStage = stages[item.status] ?? 2;
+  const reviewer = ['Escalated', 'Reopened'].includes(item.status) || item.prior_decision ? 'dean' : item.assigned_role;
+  const updates = [
+    ...item.history.filter(entry => entry.student_message).map(entry => ({
+      id: entry.id, text: entry.student_message, date: entry.created_at, from: 'Reviewing team',
+    })),
+    ...item.replies.map(entry => ({ ...entry, date: entry.created_at, from: 'You' })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+
+  function send(event) {
+    event.preventDefault();
+    if (!draft.trim() && !files.length) return;
+    setItem(replyToCase(item, draft.trim(), files));
+    setDraft('');
+    setFiles([]);
+    event.currentTarget.reset();
+  }
+
+  function submitAction(event) {
+    event.preventDefault();
+    if (!reason.trim()) return;
+
+    if (action === 'reopening') {
+      setItem(recordStatus(item.id, 'Reopened', reason.trim(), 'A reopening request was recorded for Dean review.'));
+      setNotice('Reopening request recorded. The Dean can review this case in the demo.');
+    } else {
+      setItem(reviseCase(item.id, row => { row.feedback = { rating: Number(rating), comment: reason.trim() }; }));
+      setNotice('Thank you. Your feedback was saved in this demo.');
+    }
+    setReason('');
+    setAction(null);
+  }
+
+  const isDecided = item.status === 'Resolved' || item.status === 'Closed';
 
   return (
     <main className="page">
-      <p className="case__ref">{reference}</p>
+      <p className="case__ref">{item.reference_no}</p>
       <h1 className="case__title">Case progress</h1>
-      <p className="case__subtitle">Laboratory access during scheduled practical sessions</p>
+      <p className="case__subtitle">{item.title}</p>
 
       <div className="case__grid">
         <section className="card status">
-          <span className="chip">Under review</span>
+          <span className="chip">{item.status}</span>
           <p className="status__label">Current reviewer</p>
-          <h2 className="status__reviewer">
-            Deputy Counselling
-            <br />
-            Student Community
-          </h2>
-
+          <h2 className="status__reviewer">{staffAccounts[reviewer].name}</h2>
           <ul className="timeline">
-            {STAGES.map((s) => (
-              <li key={s.label} className={`timeline__item is-${s.state}`}>
-                <span className="timeline__mark" aria-hidden="true">
-                  {s.state === 'done' ? '✓' : ''}
-                </span>
-                <span>
-                  {s.label}
-                  {s.date ? ` · ${s.date}` : ''}
-                </span>
-              </li>
-            ))}
+            {labels.map((label, index) => {
+              const state = index < currentStage ? 'done' : index === currentStage ? 'current' : 'todo';
+              return (
+                <li key={label} className={`timeline__item is-${state}`} aria-current={state === 'current' ? 'step' : undefined}>
+                  <span className="timeline__mark" aria-hidden="true">{state === 'done' ? '✓' : ''}</span>
+                  <span>{label}{index === 0 && ` · ${formatDate(item.created_at)}`}</span>
+                </li>
+              );
+            })}
           </ul>
         </section>
 
         <section className="card updates">
           <h2 className="updates__title">Updates &amp; messages</h2>
-
-          {messages.map((m) => (
-            <article key={m.id} className="message">
-              <p className="message__meta">
-                {m.from} · {m.when}
-              </p>
-              {m.text && <p className="message__text">{m.text}</p>}
-              {m.files?.length > 0 && (
-                <p className="message__files">Attached: {m.files.join(', ')}</p>
-              )}
+          {updates.length === 0 && <p className="mb-4 text-muted">Your case is assigned. Staff updates will appear here.</p>}
+          {updates.map(message => (
+            <article key={message.id} className="message">
+              <p className="message__meta">{message.from.toUpperCase()} · {formatDate(message.date, true)}</p>
+              <p className="message__text break-words">{message.text}</p>
+              {message.files?.length > 0 && <p className="message__files">Attached: {message.files.join(', ')}</p>}
             </article>
           ))}
-
           <form onSubmit={send}>
             <label className="field">
               <span className="field__label">Reply to the reviewing team</span>
-              <input
-                className="input"
-                type="text"
-                placeholder="Write your message..."
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-              />
+              <input className="input" placeholder="Write your message…" value={draft} maxLength={2000}
+                onChange={event => setDraft(event.target.value)} />
             </label>
-
-            {files.length > 0 && (
-              <p className="message__files">Ready to send: {files.map((f) => f.name).join(', ')}</p>
-            )}
-
+            {files.length > 0 && <p className="message__files">Ready to send: {files.map(file => file.name).join(', ')}</p>}
             <div className="actions">
-              <button type="submit" className="btn btn--primary">
-                Send message
-              </button>
-              <label className="btn btn--soft btn--file">
+              <button type="submit" className="btn btn--primary" disabled={!draft.trim() && !files.length}>Send message</button>
+              <label className="btn btn--soft btn--file focus-within:outline-2">
                 Attach evidence
-                <input
-                  type="file"
-                  multiple
-                  hidden
-                  onChange={(e) => setFiles(Array.from(e.target.files))}
-                />
+                <input className="sr-only" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx"
+                  onChange={event => setFiles(Array.from(event.target.files))} />
               </label>
             </div>
-
-            <p className="note">Your message will be visible to authorized staff handling this case.</p>
+            <p className="note">Messages and evidence are kept in this presentation tab.</p>
           </form>
         </section>
       </div>
 
       <section className="after">
-        <h2 className="after__title">After a decision is recorded</h2>
+        <h2 className="after__title">{isDecided ? 'Case outcome' : 'After a decision is recorded'}</h2>
+        {item.prior_decision && <p className="after__text">{item.prior_decision.student_visible_outcome}</p>}
         <p className="after__text">Read the outcome, rate your experience, or request reopening with a reason.</p>
-        <div className="actions">
-          <button type="button" className="btn btn--primary" onClick={() => { setAction('feedback'); setActionSuccess(''); }}>
-            Provide feedback
-          </button>
-          <button type="button" className="btn btn--text" onClick={() => { setAction('reopening'); setActionSuccess(''); }}>
-            Request reopening
-          </button>
-        </div>
-        {action && (
-          <form
-            className="mt-5"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!actionText.trim()) return;
-              setActionSuccess(
-                action === 'feedback'
-                  ? 'Thank you. Your feedback has been recorded.'
-                  : 'Your reopening request has been submitted.'
-              );
-              setActionText('');
-              setAction(null);
-            }}
-          >
+        {isDecided && (
+          <div className="actions">
+            <button type="button" className="btn btn--primary" onClick={() => { setAction('feedback'); setNotice(''); }}>Provide feedback</button>
+            <button type="button" className="btn btn--text" onClick={() => { setAction('reopening'); setNotice(''); }}>Request reopening</button>
+          </div>
+        )}
+        {isDecided && action && (
+          <form className="mt-5" onSubmit={submitAction}>
+            {action === 'feedback' && (
+              <label className="form-label mb-3">
+                Rating
+                <select className="form-input max-w-56" value={rating} onChange={event => setRating(event.target.value)}>
+                  {[5, 4, 3, 2, 1].map(value => <option key={value} value={value}>{value} out of 5</option>)}
+                </select>
+              </label>
+            )}
             <label className="field">
-              <span className="field__label">
-                {action === 'feedback' ? 'Your feedback' : 'Reason for reopening'}
-              </span>
-              <input
-                className="input"
-                value={actionText}
-                onChange={(event) => setActionText(event.target.value)}
-                placeholder={action === 'feedback' ? 'Share your experience...' : 'Explain why this case should be reopened...'}
-                required
-              />
+              <span className="field__label">{action === 'feedback' ? 'Your feedback' : 'Reason for reopening'}</span>
+              <input className="input" value={reason} onChange={event => setReason(event.target.value)} required maxLength={2000} />
             </label>
             <div className="actions">
               <button type="submit" className="btn btn--primary">Submit</button>
@@ -173,8 +156,8 @@ export default function CaseProgress() {
             </div>
           </form>
         )}
-        {actionSuccess && <p className="hint hint--ok">{actionSuccess}</p>}
+        {notice && <p className="hint hint--ok" role="status">{notice}</p>}
       </section>
     </main>
-  )
+  );
 }

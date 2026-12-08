@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import StudentFormLayout from "../components/StudentFormLayout";
 import { submitCase } from "../api";
+import { demoEnabled, studentSession } from "../demo/session";
 
 export default function ReviewCase() {
   const { state } = useLocation();
@@ -10,13 +11,14 @@ export default function ReviewCase() {
   const subject = state?.subject ?? "";
   const description = state?.description ?? "";
   const files = state?.files ?? [];
-  const [regNo] = useState(() => sessionStorage.getItem("sv_reg") ?? "");
+  const [regNo] = useState(() => studentSession.read("reg") ?? "");
   const [confirmed, setConfirmed] = useState(false);
-  const [reference, setReference] = useState(null);
+  const [receipt, setReceipt] = useState(null);
+  const reference = receipt?.reference;
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  if (!reference && !sessionStorage.getItem("sv_token")) {
+  if (!reference && !studentSession.read("token")) {
     return <Navigate to="/verify" replace />;
   }
 
@@ -39,10 +41,8 @@ export default function ReviewCase() {
 
       const res = await submitCase(formData);
 
-      setReference(res.reference);
-
-      sessionStorage.removeItem("sv_token");
-      sessionStorage.removeItem("sv_reg");
+      setReceipt(res);
+      studentSession.clear();
     } catch (err) {
 
       setError(err.message);
@@ -137,8 +137,11 @@ export default function ReviewCase() {
             <p className="text-xs text-ink">
               Reference: {reference} · Save this number to track your case.
               <br />
-              Confirmation and tracking instructions will be sent to your verified email.
+              {demoEnabled
+                ? `Assigned to ${receipt.reviewer}. The case is saved in this tab for the demo.`
+                : "Confirmation and tracking instructions will be sent to your verified email."}
             </p>
+            {demoEnabled && <Link className="btn btn--primary mt-4" to="/track" state={{ useLastCase: true }}>Track this case</Link>}
           </section>
 
           <p className="mt-5 text-center text-xs font-semibold text-plum">

@@ -1,8 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
 import StaffLayout from '../components/StaffLayout';
 import { Badge, Button, Heading, Modal } from '../components/UI';
-import { API_BASE_URL } from '../api';
+import { officerRequest } from '../api';
 
 const STATUS_OPTIONS = [
     'Submitted',
@@ -41,15 +40,14 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
     const [saving, setSaving] = useState(false);
     const [priority, setPriority] = useState('Medium');
 
-    const caseUrl = `${API_BASE_URL}/officer/complaints/${encodeURIComponent(caseId)}`;
+    const caseUrl = `/officer/complaints/${encodeURIComponent(caseId)}`;
     const roleName =
         assignedTo === 'chairperson'
             ? 'Grievance Community Chairperson'
             : 'Deputy Counselling Student Community';
 
     const loadDetail = useCallback((signal) => {
-        axios
-            .get(caseUrl, { signal })
+        officerRequest(caseUrl, { signal })
             .then((res) => {
                 setDetail(res.data);
                 setStatus(res.data.status);
@@ -74,8 +72,7 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
     const runStatusUpdate = (newStatus, extra, successMessage) => {
         setSaving(true);
         setMessage('');
-        return axios
-            .patch(`${caseUrl}/status`, { status: newStatus, ...extra })
+        return officerRequest(`${caseUrl}/status`, { method: 'PATCH', data: { status: newStatus, ...extra } })
             .then(() => {
                 setMessage(successMessage);
                 loadDetail();
@@ -126,8 +123,7 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
         }
         setSaving(true);
         setMessage('');
-        axios
-            .post(`${caseUrl}/notes`, { note })
+        officerRequest(`${caseUrl}/notes`, { method: 'POST', data: { note } })
             .then(() => {
                 setNote('');
                 setMessage('Internal note saved.');
@@ -138,17 +134,16 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
     };
 
     const handleViewFile = (f) => {
-        axios
-            .get(`${caseUrl}/files/${f.id}`, { responseType: 'blob' })
+        officerRequest(`${caseUrl}/files/${encodeURIComponent(f.id)}`, { responseType: 'blob' })
             .then((res) => {
                 const type = res.headers['content-type'] || 'application/octet-stream';
                 const url = URL.createObjectURL(new Blob([res.data], { type }));
-                const canOpen = ['image/jpeg', 'image/png', 'application/pdf', 'text/plain'].some((t) =>
+                const canOpen = ['image/jpeg', 'image/png', 'video/mp4', 'video/webm', 'application/pdf', 'text/plain'].some((t) =>
                     type.startsWith(t)
                 );
 
                 if (canOpen) {
-                    window.open(url, '_blank');
+                    window.open(url, '_blank', 'noopener');
                 } else {
                     const a = document.createElement('a');
                     a.href = url;
@@ -163,8 +158,7 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
     const handleSavePriority = () => {
         setSaving(true);
         setMessage('');
-        axios
-            .patch(`${caseUrl}/priority`, { priority })
+        officerRequest(`${caseUrl}/priority`, { method: 'PATCH', data: { priority } })
             .then(() => {
                 setMessage('Priority updated.');
                 loadDetail();
@@ -204,12 +198,20 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
 
         if (tab === 'messages') {
             const updates = detail.history.filter((h) => h.student_message);
+            const replies = detail.replies ?? [];
             return (
                 <div className="space-y-3">
                     <h3 className="text-sm font-bold text-[#1f1926]">Student-visible updates</h3>
-                    {updates.length === 0 && (
+                    {updates.length === 0 && replies.length === 0 && (
                         <p className="text-xs text-[#716e7a]">No updates have been published yet.</p>
                     )}
+                    {replies.map(reply => (
+                        <article key={reply.id} className="rounded-lg bg-soft p-3">
+                            <p className="text-xs font-bold text-primary">Student reply</p>
+                            <p className="break-words">{reply.text}</p>
+                            {reply.files.length > 0 && <p className="text-xs text-muted">{reply.files.join(', ')}</p>}
+                        </article>
+                    ))}
                     {updates.map((h) => (
                         <div key={h.id} className="p-3 bg-[#f8f8fa] rounded-xl border border-[#f1f1f5]">
                             <p className="text-xs text-[#1f1926]">{h.student_message}</p>

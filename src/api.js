@@ -1,3 +1,7 @@
+import axios from 'axios';
+import { demoEnabled, studentSession } from './demo/session';
+import { demoRequest, downloadDemoReport } from './demo/api';
+import { downloadBlob } from './demo/pdf';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
 
@@ -9,6 +13,7 @@ function networkError() {
 }
 
 async function request(path, options = {}) {
+    if (demoEnabled) return demoRequest(path, options);
     let res;
 
     try {
@@ -64,6 +69,7 @@ export const api = {
     report: (dean, params) => request(`/${area(dean)}/reports${query(params)}`),
 
     downloadReport: async (dean, params) => {
+        if (demoEnabled) return downloadDemoReport(area(dean), params);
         let res;
 
         try {
@@ -81,21 +87,14 @@ export const api = {
             throw err;
         }
 
-        const blob = await res.blob();
-        const link = document.createElement('a');
-
-        link.href = URL.createObjectURL(blob);
-        link.download = `${area(dean)}-report-${new Date().toISOString().slice(0, 10)}.pdf`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        downloadBlob(await res.blob(), `${area(dean)}-report-${new Date().toISOString().slice(0, 10)}.pdf`);
     }
 };
 
 // Chathuni's complaint verification and submission API
 async function chathuniRequest(path, options = {}) {
-    const token = sessionStorage.getItem('sv_token');
+    if (demoEnabled) return demoRequest(path, options);
+    const token = studentSession.read('token');
     const isFormData =
         typeof FormData !== 'undefined' && options.body instanceof FormData;
 
@@ -150,3 +149,11 @@ export const submitCase = formData =>
         method: 'POST',
         body: formData,
     });
+
+export async function officerRequest(path, { method = 'GET', data, signal, responseType } = {}) {
+    if (demoEnabled) {
+        const result = await demoRequest(path, { method, body: data, signal });
+        return { data: result, headers: { 'content-type': result instanceof Blob ? result.type : 'application/json' } };
+    }
+    return axios({ url: API_BASE_URL + path, method, data, signal, responseType });
+}

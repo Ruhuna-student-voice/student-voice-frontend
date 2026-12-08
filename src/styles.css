@@ -26,7 +26,9 @@ body {
 }
 
 .app {
-  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   background: var(--page-bg);
 }
 
@@ -34,20 +36,25 @@ body {
 .header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: start;
-  min-height: 166px;
-  padding: 8px 32px;
+  align-items: center;
+  min-height: clamp(84px, 14svh, 146px);
+  padding: 8px clamp(16px, 3vw, 40px);
   background: white;
 }
 
 .header__brand {
   display: flex;
-  align-items: flex-start;
-  gap: 54px;
+  align-items: center;
+  gap: clamp(12px, 3vw, 44px);
   width: fit-content;
 }
 
-.header__logo,
+.header__logo {
+  width: auto;
+  height: clamp(64px, 12svh, 128px);
+  object-fit: contain;
+}
+
 .guideline-crest {
   width: 108px;
   height: 150px;
@@ -55,14 +62,12 @@ body {
 }
 
 .header__title {
-  padding-top: 60px;
   color: var(--plum-700);
   font-size: 20px;
   font-weight: 700;
 }
 
 .header__faculty {
-  padding-top: 65px;
   color: var(--muted);
   font-size: 13px;
 }
@@ -73,7 +78,6 @@ body {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: clamp(20px, 6vw, 88px);
-  padding-top: 52px;
 }
 
 .header__link {
@@ -96,9 +100,9 @@ body {
   border: 0;
   border-radius: 6px;
   font: inherit;
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--plum-700);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--plum-900);
   cursor: pointer;
   transition: filter 0.15s ease, transform 0.05s ease;
 }
@@ -142,12 +146,12 @@ body {
 .page {
   width: min(100% - 48px, 1312px);
   margin-inline: auto;
-  padding: 64px 0 96px;
+  padding: clamp(24px, 5svh, 56px) 0 48px;
 }
 
 .page--center {
   max-width: 760px;
-  padding-top: 106px;
+  padding-top: clamp(26px, 6svh, 76px);
   text-align: center;
 }
 
@@ -429,7 +433,7 @@ body {
 .home-page {
   width: min(100% - 48px, 1312px);
   margin-inline: auto;
-  padding: 100px 0 72px;
+  padding: clamp(28px, 7svh, 84px) 0 48px;
 }
 
 .home-hero {
@@ -470,7 +474,7 @@ body {
 }
 
 .home-guidelines {
-  margin-top: 116px;
+  margin-top: clamp(38px, 8svh, 100px);
 }
 
 .home-guidelines h2 {
@@ -487,11 +491,11 @@ body {
 .student-flow {
   width: min(100% - 48px, 1200px);
   margin-inline: auto;
-  padding: 100px 0 64px;
+  padding: clamp(26px, 6svh, 76px) 0 48px;
 }
 
 .student-flow--compact {
-  padding-top: 68px;
+  padding-top: clamp(22px, 4svh, 60px);
 }
 
 .student-steps {
@@ -568,7 +572,7 @@ body {
 .staff-login {
   width: min(100% - 48px, 624px);
   margin-inline: auto;
-  padding: 100px 0 72px;
+  padding: clamp(28px, 7svh, 84px) 0 48px;
 }
 
 .staff-login__intro,
@@ -716,7 +720,7 @@ body {
 .staff-layout {
   display: grid;
   grid-template-columns: 256px minmax(0, 1fr);
-  min-height: 100vh;
+  flex: 1;
 }
 
 .staff-sidebar {
@@ -727,8 +731,8 @@ body {
 }
 
 .staff-crest {
-  width: 108px;
-  height: 150px;
+  width: auto;
+  height: clamp(72px, 13svh, 140px);
   object-fit: contain;
 }
 
@@ -755,7 +759,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 18px;
+  gap: clamp(5px, 1.8svh, 18px);
   margin-top: 16px;
 }
 
@@ -797,7 +801,7 @@ body {
   font-size: 28px;
   font-weight: 700;
   line-height: 1.5;
-  margin-block: 22px 24px;
+  margin-block: clamp(8px, 2svh, 22px) clamp(10px, 2.3svh, 24px);
 }
 
 .staff-heading__description {
@@ -866,4 +870,49 @@ body {
 
 @media (max-width: 560px) {
   .staff-statistics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.demo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  padding: 8px clamp(16px, 3vw, 40px);
+  background: var(--color-primary);
+  color: white;
+  font-size: 13px;
+}
+
+.demo-bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.demo-bar nav > * {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.demo-bar :focus-visible {
+  outline-color: white;
+}
+
+@media (max-height: 820px) {
+  .app--demo .home-page, .app--demo .student-flow, .app--demo .staff-login, .app--demo .page--center {
+    padding-top: 24px;
+  }
+
+  .app--demo .student-heading { margin-block: 16px; }
+  .app--demo .student-heading p { margin-top: 10px; }
+  .app--demo .staff-login__fields { gap: 10px; margin-block: 12px; }
+  .app--demo .form-input, .app--demo .input { min-height: 44px; height: auto; }
+  .app--demo .input { padding-block: 10px; }
+  .app--demo .student-card, .app--demo .track__card { padding: 18px 22px; }
+  .app--demo .track__title { margin-bottom: 10px; }
+  .app--demo .track__subtitle { margin-bottom: 14px; }
+  .app--demo .field { margin-bottom: 13px; }
+  .app--demo .field--spaced { margin-top: 12px; }
 }

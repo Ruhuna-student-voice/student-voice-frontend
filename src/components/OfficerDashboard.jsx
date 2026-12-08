@@ -4,6 +4,8 @@ import StaffMetrics from './StaffMetrics';
 import { Badge, Button, Heading } from './UI';
 import CaseFilters, { Pagination } from './CaseFilters';
 import useCaseList from '../hooks/useCaseList';
+import { demoEnabled } from '../demo/session';
+import { downloadDemoReport } from '../demo/api';
 
 const PRIORITY_STYLES = {
     High: 'bg-red-100 text-red-700',
@@ -80,7 +82,7 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
 
     const { cases, stats, meta, filters, changeFilters, goToPage, loading, error } = useCaseList(
         config.type,
-        isAssignedTab ? 'Under investigation' : ''
+        isAssignedTab && !demoEnabled ? 'Under investigation' : ''
     );
 
     const hasFilters = filters.search || filters.status || filters.priority;
@@ -111,7 +113,7 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
                     <section className="staff-cases">
                         <h2>{isAssignedTab ? config.assignedTitle : 'Cases requiring attention'}</h2>
 
-                        {isAssignedTab && <CaseFilters filters={filters} onChange={changeFilters} hideStatus />}
+                        {isAssignedTab && <CaseFilters filters={filters} onChange={changeFilters} hideStatus={!demoEnabled} />}
                         {error && <p role="alert" className="mb-3 text-sm text-red-700">{error}</p>}
 
                         <div className="overflow-x-auto">
@@ -172,7 +174,7 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
                 <section className="staff-cases">
                     <h2>{config.reportsTitle}</h2>
                     <p>{config.reportsText}</p>
-                    <Button secondary className="mt-4" disabled>{config.reportsButton}</Button>
+                    <Button secondary className="mt-4" disabled={!demoEnabled} onClick={() => downloadDemoReport(config.type)}>{config.reportsButton}</Button>
                 </section>
             )}
 
