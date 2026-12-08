@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Badge, Heading, Modal } from '../components/UI';
+import StaffMetrics from '../components/StaffMetrics';
 import { roles } from '../data';
 import { api } from '../api';
 
-const pad = n => String(n).padStart(2, '0');
+const metrics = {
+    proctor: ['Assigned cases', 'Investigating', 'Awaiting response', 'Completed this month'],
+    dean: ['For review', 'Escalated', 'Reopened', 'Serious cases'],
+};
 
 export default function Dashboard({ dean = false }) {
     const navigate = useNavigate();
@@ -68,29 +72,13 @@ export default function Dashboard({ dean = false }) {
             </p>
         }
 
-        <section
-            aria-label="Case statistics"
-            className="grid grid-cols-2 rounded-lg bg-white lg:grid-cols-4"
-        >
-            {(stats.length ? stats : Array.from({ length: 4 }, (_, i) => ({ key: i, label: '…', value: null }))).map(s =>
-                <div key={s.key} className="px-6 py-4">
-                    <p className="text-xs font-medium text-muted">
-                        {s.label}
-                    </p>
-                    <p className="mt-1 text-[28px] font-bold text-primary">
-                        {s.value === null ? '–' : pad(s.value)}
-                    </p>
-                </div>
-            )}
-        </section>
+        <StaffMetrics stats={stats.length ? stats : metrics[dean ? 'dean' : 'proctor'].map(label => ({ key: label, label }))} />
 
-        <section id="cases" className="mt-6 rounded-lg bg-white p-6">
-            <h2 className="mb-4 text-xl font-bold">
-                Cases requiring attention
-            </h2>
+        <section id="cases" className="staff-cases">
+            <h2>Cases requiring attention</h2>
 
             <div className="overflow-x-auto">
-                <table className="w-full min-w-[760px] table-fixed text-left">
+                <table className="staff-cases__table table-fixed">
                     <colgroup>
                         <col className="w-[47%]" />
                         <col className="w-[15%]" />

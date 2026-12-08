@@ -1,117 +1,48 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import Header from '../components/Header/Header';
-
-const roleRoutes = {
-  'Deputy Proctor': '/deputy-proctor',
-  Dean: '/dean',
-  'Deputy Counselling': '/supuni/counselling',
-  Chairperson: '/supuni/chairperson',
-};
+import { Link } from 'react-router-dom';
+import Header from '../components/Header';
 
 export default function StaffLogin() {
-  const navigate = useNavigate();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState('Deputy Proctor');
-  const [error, setError] = useState('');
+  const [status, setStatus] = useState('');
 
-  const onSubmit = (event) => {
+  function signIn(event) {
     event.preventDefault();
-    setError('');
-
-    if (!username.trim() || !password) {
-      setError('Enter your username and password.');
-      return;
-    }
-
-    sessionStorage.setItem('sv_staff_role', role);
-    sessionStorage.setItem('sv_staff_name', username.trim());
-    navigate(roleRoutes[role]);
-  };
-
-  const inputClass =
-    'block w-full rounded-md border border-line bg-white px-3.5 py-3 text-sm ' +
-    'placeholder:text-[#a99fac] focus:border-plum focus:outline-none';
+    setStatus('Staff sign-in is unavailable until the university authentication service is connected.');
+  }
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-4">
+    <>
       <Header />
+      <main className="staff-login">
+        <form className="student-card staff-login__card" onSubmit={signIn}>
+          <h1>Welcome back</h1>
+          <p className="staff-login__intro">Sign in with your staff credentials.</p>
 
-      <main className="mx-auto w-full max-w-[1000px] px-4 py-10 min-[601px]:py-16">
-        <h1 className="text-center text-2xl font-bold text-plum-dark">
-          Staff login
-        </h1>
-        <p className="mb-6 mt-2 text-center text-xs text-muted">
-          Sign in with your authorized university account.
-        </p>
-
-        <form
-          onSubmit={onSubmit}
-          className="mx-auto w-full max-w-[480px] rounded-lg bg-card p-6 min-[601px]:p-8"
-        >
-          <div className="flex flex-col gap-5">
-            <label className="flex flex-col gap-2 text-xs font-semibold text-ink">
-              Staff username
-              <input
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-                placeholder="Enter your username"
-                autoComplete="username"
-                className={inputClass}
-              />
+          <div className="staff-login__fields">
+            <label className="form-label">
+              Username
+              <input name="username" className="form-input" placeholder="Enter your username" autoComplete="username" required />
             </label>
-
-            <label className="flex flex-col gap-2 text-xs font-semibold text-ink">
+            <label className="form-label">
               Password
-              <input
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="Enter your password"
-                autoComplete="current-password"
-                className={inputClass}
-              />
+              <input name="password" type="password" className="form-input" placeholder="••••••••••••" autoComplete="current-password" required />
             </label>
-
-            <label className="flex flex-col gap-2 text-xs font-semibold text-ink">
-              Staff role
-              <select
-                value={role}
-                onChange={(event) => setRole(event.target.value)}
-                className={inputClass}
-              >
-                {Object.keys(roleRoutes).map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {error && (
-              <p role="alert" className="text-xs text-[#a3262f]">
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              className="rounded-md bg-lilac px-5 py-3 text-sm font-semibold text-plum-dark transition-colors hover:bg-[#c99ed0]"
-            >
-              Sign in
-            </button>
-
-            <p className="text-center text-xs text-muted">
-              Students should use{' '}
-              <Link to="/track" className="font-semibold text-plum hover:underline">
-                Track a case
-              </Link>
-              .
-            </p>
           </div>
+
+          <button type="button" className="staff-login__reset" onClick={() => setStatus('Contact your university administrator to reset your staff password.')}>
+            Forgot password?
+          </button>
+          <div>
+            <button type="submit" className="btn btn--primary">Sign in</button>
+          </div>
+
+          {status && <p className="my-3 text-sm text-primary" role="status">{status}</p>}
+          <p className="staff-login__note">
+            Your role is determined by your account.<br />
+            Students: use <Link to="/verify">Submit a case</Link> or <Link to="/track">Track a case</Link>.
+          </p>
         </form>
       </main>
-    </div>
+    </>
   );
 }

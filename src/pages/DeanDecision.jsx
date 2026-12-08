@@ -18,7 +18,7 @@ export default function DeanDecision({ id = null }) {
         [fieldErrors, setFieldErrors] = useState({}),
         [saved, setSaved] = useState(false);
 
-    const field = 'mt-[6px] block w-full rounded-lg border border-line bg-white px-[14px] py-[14px] text-sm font-normal text-ink placeholder:text-muted';
+    const field = 'form-input';
 
     // No id in the address (#/dean/decision): open the first reopened case, else the first case.
     useEffect(() => {
@@ -129,7 +129,7 @@ export default function DeanDecision({ id = null }) {
                     setModal('confirm');
                 }}
             >
-                <label className="block text-[13px] font-semibold">
+                <label className="form-label">
                     Decision
                     <select
                         required
@@ -144,7 +144,7 @@ export default function DeanDecision({ id = null }) {
                     </select>
                 </label>
 
-                <label className="block text-[13px] font-semibold">
+                <label className="form-label">
                     Decision rationale
                     <textarea
                         required
@@ -157,7 +157,7 @@ export default function DeanDecision({ id = null }) {
                     />
                 </label>
 
-                <label className="block text-[13px] font-semibold">
+                <label className="form-label">
                     Student-visible outcome
                     <input
                         required

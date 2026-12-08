@@ -12,7 +12,6 @@ import {
 // Existing Tharusha and Janith components
 import Header from './components/Header.jsx';
 import StaffLayout from './components/StaffLayout';
-import { Modal, Button } from './components/UI';
 
 import TrackCase from './pages/TrackCase.jsx';
 import CaseProgress from './pages/CaseProgress.jsx';
@@ -39,6 +38,7 @@ import OTP from './pages/OTP.jsx';
 import WriteComplaint from './pages/WriteComplaint.jsx';
 import SubmitCase from './pages/SubmitCase.jsx';
 import StaffLogin from './pages/StaffLogin.jsx';
+import AdmissionRegistrar from './pages/AdmissionRegistrar.jsx';
 
 import EngGuideline from './components/Guide/EngGuideline.jsx';
 import SinhalaGuideline from './components/Guide/SinhalaGuideline.jsx';
@@ -47,9 +47,6 @@ import TamilGuideline from './components/Guide/TamilGuideline.jsx';
 // Existing staff portal
 function StaffPortal({ dean = false }) {
   const location = useLocation();
-  const navigate = useNavigate();
-
-  const [utility, setUtility] = useState(null);
   const [unread, setUnread] = useState(0);
 
   const path = location.pathname;
@@ -109,39 +106,14 @@ function StaffPortal({ dean = false }) {
         : 'overview';
 
   return (
-    <>
-      <StaffLayout
-        role={dean ? roles.dean : roles.proctor}
-        onUtility={setUtility}
-        active={active}
-        unread={unread}
-      >
-        {page}
-      </StaffLayout>
-
-      {utility && (
-        <Modal
-          title={utility}
-          onClose={() => setUtility(null)}
-        >
-          <p className="text-muted">
-            {utility === 'Sign out'
-              ? 'Authentication is not connected yet. Connect your logout endpoint here.'
-              : `${utility} is outside the currently integrated pages. Connect this navigation item to its page.`}
-          </p>
-
-          <Button
-            className="mt-5"
-            onClick={() => {
-              setUtility(null);
-              if (utility === 'Sign out') navigate('/staff-login');
-            }}
-          >
-            Close
-          </Button>
-        </Modal>
-      )}
-    </>
+    <StaffLayout
+      role={dean ? roles.dean : roles.proctor}
+      base={dean ? '/dean' : '/deputy-proctor'}
+      active={active}
+      unread={unread}
+    >
+      {page}
+    </StaffLayout>
   );
 }
 
@@ -166,46 +138,7 @@ function SupuniPortal() {
   };
 
   return (
-    <div>
-      <div className="bg-slate-800 text-white p-3 flex flex-wrap justify-center gap-4 text-sm font-medium sticky top-0 z-50 shadow-md">
-        <span className="text-gray-400 py-1">
-          Select View:
-        </span>
-
-        <button
-          onClick={() => navigate('/supuni/chairperson')}
-          className={`px-3 py-1 rounded transition-colors ${
-            currentPage === 'chairperson'
-              ? 'bg-purple-600 text-white font-bold'
-              : 'bg-slate-700 hover:bg-slate-600 text-gray-200'
-          }`}
-        >
-          1. Chairperson Dashboard
-        </button>
-
-        <button
-          onClick={() => navigate('/supuni/counselling')}
-          className={`px-3 py-1 rounded transition-colors ${
-            currentPage === 'counselling'
-              ? 'bg-purple-600 text-white font-bold'
-              : 'bg-slate-700 hover:bg-slate-600 text-gray-200'
-          }`}
-        >
-          2. Deputy Counselling
-        </button>
-
-        <button
-          onClick={() => navigate('/supuni/investigation')}
-          className={`px-3 py-1 rounded transition-colors ${
-            currentPage === 'investigation'
-              ? 'bg-purple-600 text-white font-bold'
-              : 'bg-slate-700 hover:bg-slate-600 text-gray-200'
-          }`}
-        >
-          3. Investigation Workspace
-        </button>
-      </div>
-
+    <>
       {currentPage === 'chairperson' && (
         <ChairpersonDashboard
           onNavigateToWorkspace={handleNavigateToWorkspace}
@@ -223,16 +156,14 @@ function SupuniPortal() {
           key={caseId}
           caseId={caseId}
           assignedTo={assignedTo}
-          onBack={() =>
-            navigate(
-              assignedTo === 'chairperson'
-                ? '/supuni/chairperson'
-                : '/supuni/counselling'
-            )
-          }
+          onBack={(tab) => {
+            const dashboard = assignedTo === 'chairperson' ? '/supuni/chairperson' : '/supuni/counselling';
+            const query = tab === 'overview' ? '' : `?${new URLSearchParams({ tab })}`;
+            navigate(dashboard + query);
+          }}
         />
       )}
-    </div>
+    </>
   );
 }
 
@@ -290,7 +221,7 @@ export default function App() {
           element={<SupuniPortal />}
         />
 
-        {/* Staff login entry points: role dashboards remain separate until authentication is added */}
+        <Route path="/admission-registrar/*" element={<AdmissionRegistrar />} />
         <Route
           path="/staff-login"
           element={<StaffLogin />}

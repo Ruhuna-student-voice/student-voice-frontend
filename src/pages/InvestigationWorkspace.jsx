@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import Sidebar from '../components/Sidebar';
+import StaffLayout from '../components/StaffLayout';
+import { Badge, Button, Heading, Modal } from '../components/UI';
 import { API_BASE_URL } from '../api';
 
 const STATUS_OPTIONS = [
@@ -15,11 +16,9 @@ const STATUS_OPTIONS = [
 ];
 
 const PRIORITY_OPTIONS = ['Low', 'Medium', 'High'];
-
-const PRIORITY_STYLES = {
-    High: 'bg-red-100 text-red-700',
-    Medium: 'bg-yellow-100 text-yellow-800',
-    Low: 'bg-green-100 text-green-700',
+const caseActions = {
+    decision: { label: 'Record decision', status: 'Resolved', success: 'Decision recorded.' },
+    escalate: { label: 'Escalate to Dean', status: 'Escalated', success: 'Case escalated to the Dean.' },
 };
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString() : '');
@@ -37,7 +36,7 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
     const [status, setStatus] = useState('');
     const [studentUpdate, setStudentUpdate] = useState('');
     const [note, setNote] = useState('');
-    const [reason, setReason] = useState('');
+    const [action, setAction] = useState(null);
     const [message, setMessage] = useState('');
     const [saving, setSaving] = useState(false);
     const [priority, setPriority] = useState('Medium');
@@ -99,31 +98,25 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
         );
     };
 
-    const handleDecision = () => {
-        if (!reason.trim()) {
-            setMessage('A reason is required to record a decision.');
-            return;
-        }
-        runStatusUpdate(
-            'Resolved',
-            { reason, student_message: studentUpdate || null },
-            'Decision recorded.'
-        ).then((ok) => {
-            if (ok) {
-                setReason('');
-                setStudentUpdate('');
-            }
-        });
+    const openAction = (name) => {
+        setMessage('');
+        setAction(name);
     };
 
-    const handleEscalate = () => {
-        if (!reason.trim()) {
-            setMessage('A reason is required to escalate to the Dean.');
+    const confirmAction = async (event) => {
+        event.preventDefault();
+        const reason = new FormData(event.currentTarget).get('reason').trim();
+        if (!reason) {
+            setMessage('Enter a reason to continue.');
             return;
         }
-        runStatusUpdate('Escalated', { reason }, 'Case escalated to the Dean.').then(
-            (ok) => ok && setReason('')
-        );
+
+        const { status: nextStatus, success } = caseActions[action];
+        const extra = action === 'decision' ? { reason, student_message: studentUpdate || null } : { reason };
+        if (await runStatusUpdate(nextStatus, extra, success)) {
+            if (action === 'decision') setStudentUpdate('');
+            setAction(null);
+        }
     };
 
     const handleSaveNote = () => {
@@ -145,56 +138,52 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
     };
 
     const handleViewFile = (f) => {
-    axios
-        .get(`${caseUrl}/files/${f.id}`, { responseType: 'blob' })
-        .then((res) => {
-            const type = res.headers['content-type'] || 'application/octet-stream';
-            const url = URL.createObjectURL(new Blob([res.data], { type }));
-            const canOpen = ['image/jpeg', 'image/png', 'application/pdf', 'text/plain'].some((t) =>
-                type.startsWith(t)
-            );
+        axios
+            .get(`${caseUrl}/files/${f.id}`, { responseType: 'blob' })
+            .then((res) => {
+                const type = res.headers['content-type'] || 'application/octet-stream';
+                const url = URL.createObjectURL(new Blob([res.data], { type }));
+                const canOpen = ['image/jpeg', 'image/png', 'application/pdf', 'text/plain'].some((t) =>
+                    type.startsWith(t)
+                );
 
-            if (canOpen) {
-                window.open(url, '_blank');
-            } else {
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = f.name;
-                a.click();
-            }
-            setTimeout(() => URL.revokeObjectURL(url), 60000);
-        })
-        .catch(() => setMessage('Could not open the file. Please try again.'));
+                if (canOpen) {
+                    window.open(url, '_blank');
+                } else {
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = f.name;
+                    a.click();
+                }
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+            })
+            .catch(() => setMessage('Could not open the file. Please try again.'));
     };
 
     const handleSavePriority = () => {
-    setSaving(true);
-    setMessage('');
-    axios
-        .patch(`${caseUrl}/priority`, { priority })
-        .then(() => {
-            setMessage('Priority updated.');
-            loadDetail();
-        })
-        .catch(() => setMessage('Could not update the priority. Please try again.'))
-        .finally(() => setSaving(false));
-    };
-
-    const goBack = () => {
-        if (onBack) onBack();
+        setSaving(true);
+        setMessage('');
+        axios
+            .patch(`${caseUrl}/priority`, { priority })
+            .then(() => {
+                setMessage('Priority updated.');
+                loadDetail();
+            })
+            .catch(() => setMessage('Could not update the priority. Please try again.'))
+            .finally(() => setSaving(false));
     };
 
     const renderEvidence = () => (
         <div>
-            <h3 className="text-sm font-bold text-[#1f1926] mb-2">Supporting evidence</h3>
+            <h3 className="mb-2 text-[17px] font-bold">Supporting evidence</h3>
             {detail.files.length === 0 ? (
                 <p className="text-xs text-[#716e7a]">No evidence files uploaded.</p>
             ) : (
                 <ul className="space-y-1">
                     {detail.files.map((f) => (
-                        <li key={f.id} className="text-xs text-[#4a154b] flex gap-3">
+                        <li key={f.id} className="flex flex-wrap gap-3 text-sm text-primary">
                             <span>{f.name}</span>
-                            <span className="text-[#a19fa8]">{formatSize(f.size)}</span>
+                            {tab === 'evidence' && <span className="text-muted">{formatSize(f.size)}</span>}
                             <button
                                 onClick={() => handleViewFile(f)}
                                 className="text-[#4a154b] underline"
@@ -235,6 +224,17 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
             return (
                 <div className="space-y-3">
                     <h3 className="text-sm font-bold text-[#1f1926]">Status history</h3>
+                    <div className="flex flex-wrap items-end gap-3">
+                        <label className="form-label">
+                            Priority
+                            <select className="form-input" value={priority} onChange={(event) => setPriority(event.target.value)}>
+                                {PRIORITY_OPTIONS.map(option => <option key={option}>{option}</option>)}
+                            </select>
+                        </label>
+                        <Button secondary onClick={handleSavePriority} disabled={saving || priority === detail.priority}>
+                            Save priority
+                        </Button>
+                    </div>
                     {detail.history.length === 0 && (
                         <p className="text-xs text-[#716e7a]">No status changes recorded yet.</p>
                     )}
@@ -262,24 +262,18 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
                 {renderEvidence()}
 
                 <div>
-                    <h3 className="text-sm font-bold text-[#1f1926] mb-2">Internal investigation note</h3>
-                    <textarea
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                        rows={3}
-                        placeholder="Record findings, interviews, and evidence reviewed..."
-                        className="w-full border border-[#e4e2ea] rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-[#a855f7]"
-                    />
-                    <p className="text-[11px] text-[#a19fa8] mt-1 mb-3">
-                        Internal notes are visible only to authorized staff.
-                    </p>
-                    <button
-                        onClick={handleSaveNote}
-                        disabled={saving}
-                        className="bg-[#e4c1f9] hover:bg-[#d8b4fe] text-[#4a154b] px-5 py-2 rounded-xl text-xs font-semibold transition-colors disabled:opacity-50"
-                    >
-                        Save internal note
-                    </button>
+                    <label className="form-label">
+                        Internal investigation note
+                        <textarea
+                            className="form-input"
+                            value={note}
+                            onChange={(event) => setNote(event.target.value)}
+                            rows={1}
+                            placeholder="Record findings, interviews, and evidence reviewed…"
+                        />
+                    </label>
+                    <p className="my-3 text-xs text-muted">Internal notes are visible only to authorized staff.</p>
+                    <Button onClick={handleSaveNote} disabled={saving}>Save internal note</Button>
                 </div>
 
                 {detail.notes.length > 0 && (
@@ -312,36 +306,17 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
 
         return (
             <>
-                <div className="mb-8">
-                    <p className="text-[11px] font-bold tracking-wider text-[#4a154b] uppercase mb-2">
-                        {roleName}
-                    </p>
-                    <h1 className="text-3xl font-bold text-[#1f1926] tracking-tight mb-2">Case details</h1>
-                    <p className="text-xs text-[#716e7a]">
-                        {detail.reference_no} · {detail.title}
-                    </p>
-                </div>
+                <Heading role={roleName} title="Case details" description={`${detail.reference_no} · ${detail.title}`} />
 
-                {message && (
-                    <div className="mb-4 px-4 py-2 rounded-xl bg-white border border-[#e4c1f9] text-xs text-[#4a154b]">
+                {message && !action && (
+                    <div role="status" className="mb-4 px-4 py-2 rounded-xl bg-white border border-[#e4c1f9] text-xs text-[#4a154b]">
                         {message}
                     </div>
                 )}
 
-                <div className="grid gap-6 xl:grid-cols-3">
-                    <div className="min-w-0 rounded-2xl border border-[#f1f1f5] bg-white p-6 shadow-sm xl:col-span-2">
-                        <div className="flex gap-2 mb-4">
-                            <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-[#f3e8ff] text-[#4a154b]">
-                                {detail.status}
-                            </span>
-                            <span
-                                className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${
-                                    PRIORITY_STYLES[detail.priority] || PRIORITY_STYLES.Medium
-                                }`}
-                            >
-                                {detail.priority} priority
-                            </span>
-                        </div>
+                <div className="grid gap-6 xl:grid-cols-[680fr_416fr]">
+                    <div className="min-w-0 rounded-lg bg-white p-6">
+                        <div className="mb-4"><Badge>{detail.status}</Badge></div>
 
                         <div className="mb-6 flex flex-wrap gap-4 border-b border-[#f1f1f5] pb-3">
                             {[
@@ -365,112 +340,64 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
                         {renderBody()}
                     </div>
 
-                    <div className="bg-white rounded-2xl border border-[#f1f1f5] shadow-sm p-6 h-fit space-y-4">
+                    <div className="h-fit space-y-4 rounded-lg bg-white p-6">
                         <h2 className="text-lg font-bold text-[#1f1926]">
                             {detail.type === 'Grievance' ? 'Manage this grievance' : 'Manage this complaint'}
                         </h2>
 
-                        <div>
-                            <label className="block text-xs font-semibold text-[#716e7a] mb-1">Status</label>
-                            <select
-                                value={status}
-                                onChange={(e) => setStatus(e.target.value)}
-                                className="w-full border border-[#e4e2ea] rounded-xl px-3 py-2 text-xs bg-white"
-                            >
-                                {STATUS_OPTIONS.map((s) => (
-                                    <option key={s} value={s}>
-                                        {s}
-                                    </option>
-                                ))}
+                        <label className="form-label">
+                            Status
+                            <select className="form-input" value={status} onChange={(event) => setStatus(event.target.value)}>
+                                {STATUS_OPTIONS.map(option => <option key={option}>{option}</option>)}
                             </select>
-                        </div>
+                        </label>
 
-                        <div>
-                            <label className="block text-xs font-semibold text-[#716e7a] mb-1">Priority</label>
-                            <div className="flex flex-wrap gap-2">
-                                <select
-                                    value={priority}
-                                    onChange={(e) => setPriority(e.target.value)}
-                                    className="min-w-0 flex-1 border border-[#e4e2ea] rounded-xl px-3 py-2 text-xs bg-white"
-                                >
-                                    {PRIORITY_OPTIONS.map((p) => (
-                                        <option key={p} value={p}>
-                                            {p}
-                                        </option>
-                                    ))}
-                                </select>
-                                <button
-                                    onClick={handleSavePriority}
-                                    disabled={saving || priority === detail.priority}
-                                    className="bg-[#e4c1f9] hover:bg-[#d8b4fe] text-[#4a154b] px-4 py-2 rounded-xl text-xs font-semibold transition-colors disabled:opacity-50"
-                                >
-                                    Save priority
-                                </button>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className="block text-xs font-semibold text-[#716e7a] mb-1">
-                                Student-visible update
-                            </label>
+                        <label className="form-label">
+                            Student-visible update
                             <textarea
+                                className="form-input"
                                 value={studentUpdate}
-                                onChange={(e) => setStudentUpdate(e.target.value)}
-                                rows={2}
-                                placeholder="Explain the latest progress..."
-                                className="w-full border border-[#e4e2ea] rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-[#a855f7]"
+                                onChange={(event) => setStudentUpdate(event.target.value)}
+                                rows={1}
+                                placeholder="Explain the latest progress…"
                             />
+                        </label>
+
+                        <div className="flex flex-col items-start gap-4">
+                            <Button onClick={handlePublish} disabled={saving}>Publish progress update</Button>
+                            {Object.entries(caseActions).map(([name, { label }]) => (
+                                <Button key={name} secondary onClick={() => openAction(name)} disabled={saving}>{label}</Button>
+                            ))}
                         </div>
 
-                        <button
-                            onClick={handlePublish}
-                            disabled={saving}
-                            className="w-full bg-[#e4c1f9] hover:bg-[#d8b4fe] text-[#4a154b] px-5 py-2 rounded-xl text-xs font-semibold transition-colors disabled:opacity-50"
-                        >
-                            Publish progress update
-                        </button>
-
-                        <div>
-                            <label className="block text-xs font-semibold text-[#716e7a] mb-1">
-                                Reason (required for decision or escalation)
-                            </label>
-                            <textarea
-                                value={reason}
-                                onChange={(e) => setReason(e.target.value)}
-                                rows={2}
-                                placeholder="Record the reason..."
-                                className="w-full border border-[#e4e2ea] rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-[#a855f7]"
-                            />
-                        </div>
-
-                        <button
-                            onClick={handleDecision}
-                            disabled={saving}
-                            className="w-full bg-[#f3e8ff] hover:bg-[#e4c1f9] text-[#4a154b] px-5 py-2 rounded-xl text-xs font-semibold transition-colors disabled:opacity-50"
-                        >
-                            Record decision
-                        </button>
-                        <button
-                            onClick={handleEscalate}
-                            disabled={saving}
-                            className="w-full bg-[#f3e8ff] hover:bg-[#e4c1f9] text-[#4a154b] px-5 py-2 rounded-xl text-xs font-semibold transition-colors disabled:opacity-50"
-                        >
-                            Escalate to Dean
-                        </button>
-
-                        <p className="text-[11px] text-[#a19fa8]">
+                        <p className="text-xs text-muted">
                             Decision and escalation actions require a recorded reason.
                         </p>
                     </div>
                 </div>
+                {action && (
+                    <Modal title={caseActions[action].label} onClose={() => { if (!saving) setAction(null); }}>
+                        <form className="space-y-4" onSubmit={confirmAction}>
+                            <label className="form-label">
+                                Reason
+                                <textarea className="form-input" name="reason" required rows={3} />
+                            </label>
+                            {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
+                            <Button type="submit" disabled={saving}>{caseActions[action].label}</Button>
+                        </form>
+                    </Modal>
+                )}
             </>
         );
     };
 
     return (
-        <div className="min-h-screen bg-[#D7AADB] text-left lg:flex">
-            <Sidebar activeRole={roleName} activeTab="overview" setActiveTab={goBack} />
-            <main className="min-w-0 max-w-6xl flex-1 p-4 sm:p-6 lg:p-10">{renderContent()}</main>
-        </div>
+        <StaffLayout
+            role={roleName}
+            base={assignedTo === 'chairperson' ? '/supuni/chairperson' : '/supuni/counselling'}
+            onTabChange={onBack}
+        >
+            {renderContent()}
+        </StaffLayout>
     );
 }

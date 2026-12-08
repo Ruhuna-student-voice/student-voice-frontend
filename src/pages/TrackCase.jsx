@@ -76,7 +76,7 @@ export default function TrackCase() {
               type="text"
               inputMode="numeric"
               maxLength={6}
-              placeholder="_ _ _ _ _ _"
+              placeholder="——————"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
             />

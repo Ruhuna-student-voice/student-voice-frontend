@@ -1,11 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 export function Button({ children, secondary = false, className = '', ...props }) {
-    const background = secondary ? 'bg-soft' : 'bg-action';
+    const variant = secondary ? 'btn--soft' : 'btn--primary';
 
     return (
         <button
-            className={`min-h-11 rounded-lg px-5 py-3 text-sm text-primary transition hover:brightness-95 ${background} ${className}`}
+            className={`btn ${variant} ${className}`}
             {...props}
         >
             {children}
@@ -23,6 +23,7 @@ export function Badge({ children, gold = false }) {
 
 export function Modal({ title, children, onClose }) {
     const ref = useRef(null);
+    const titleId = useId();
 
     useEffect(() => {
         const dialog = ref.current;
@@ -33,11 +34,15 @@ export function Modal({ title, children, onClose }) {
     return (
         <dialog
             ref={ref}
-            onCancel={onClose}
+            aria-labelledby={titleId}
+            onCancel={(event) => {
+                event.preventDefault();
+                onClose();
+            }}
             className="fixed inset-0 m-auto max-h-[85vh] w-[calc(100%-32px)] max-w-xl overflow-auto rounded-xl bg-white p-6 text-ink shadow-xl"
         >
             <div className="mb-5 flex items-center justify-between gap-4">
-                <h2 className="text-xl font-bold">{title}</h2>
+                <h2 id={titleId} className="text-xl font-bold">{title}</h2>
                 <button type="button" aria-label="Close dialog" onClick={onClose} className="rounded p-2">
                     ✕
                 </button>
@@ -49,10 +54,10 @@ export function Modal({ title, children, onClose }) {
 
 export function Heading({ role, title, description }) {
     return (
-        <header className="mb-6">
-            <p className="text-xs font-bold uppercase text-primary">{role}</p>
-            <h1 className="mt-6 text-[28px] font-bold leading-[42px]">{title}</h1>
-            <p className="mt-6 text-sm text-muted">{description}</p>
+        <header className="staff-heading">
+            <p className="staff-heading__role">{role}</p>
+            <h1>{title}</h1>
+            {description && <p className="staff-heading__description">{description}</p>}
         </header>
     );
 }
