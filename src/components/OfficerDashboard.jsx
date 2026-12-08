@@ -93,10 +93,10 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
     };
 
     return (
-        <div className="flex min-h-screen bg-[#D7AADB] text-left">
+        <div className="min-h-screen bg-[#D7AADB] text-left lg:flex">
             <Sidebar activeRole={config.role} activeTab={activeTab} setActiveTab={changeTab} />
 
-            <main className="flex-1 p-10 max-w-6xl">
+            <main className="min-w-0 max-w-6xl flex-1 p-4 sm:p-6 lg:p-10">
                 <div className="mb-8">
                     <p className="text-[11px] font-bold tracking-wider text-[#4a154b] uppercase mb-2">
                         {config.eyebrow}
@@ -109,7 +109,7 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
 
                 {(activeTab === 'overview' || isAssignedTab) && (
                     <>
-                        <div className="grid grid-cols-4 gap-4 bg-white p-6 rounded-2xl border border-[#f1f1f5] shadow-sm mb-8">
+                        <div className="mb-8 grid grid-cols-2 gap-4 rounded-2xl border border-[#f1f1f5] bg-white p-6 shadow-sm md:grid-cols-4">
                             <div>
                                 <p className="text-xs text-[#716e7a] font-medium mb-1">{config.openLabel}</p>
                                 <p className="text-3xl font-bold text-[#4a154b]">{stats.open}</p>

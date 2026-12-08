@@ -328,8 +328,8 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
                     </div>
                 )}
 
-                <div className="grid grid-cols-3 gap-6">
-                    <div className="col-span-2 bg-white rounded-2xl border border-[#f1f1f5] shadow-sm p-6">
+                <div className="grid gap-6 xl:grid-cols-3">
+                    <div className="min-w-0 rounded-2xl border border-[#f1f1f5] bg-white p-6 shadow-sm xl:col-span-2">
                         <div className="flex gap-2 mb-4">
                             <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-[#f3e8ff] text-[#4a154b]">
                                 {detail.status}
@@ -343,7 +343,7 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
                             </span>
                         </div>
 
-                        <div className="flex gap-4 mb-6 border-b border-[#f1f1f5] pb-3">
+                        <div className="mb-6 flex flex-wrap gap-4 border-b border-[#f1f1f5] pb-3">
                             {[
                                 ['overview', 'Overview'],
                                 ['evidence', `Evidence (${detail.files.length})`],
@@ -387,11 +387,11 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
 
                         <div>
                             <label className="block text-xs font-semibold text-[#716e7a] mb-1">Priority</label>
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 <select
                                     value={priority}
                                     onChange={(e) => setPriority(e.target.value)}
-                                    className="flex-1 border border-[#e4e2ea] rounded-xl px-3 py-2 text-xs bg-white"
+                                    className="min-w-0 flex-1 border border-[#e4e2ea] rounded-xl px-3 py-2 text-xs bg-white"
                                 >
                                     {PRIORITY_OPTIONS.map((p) => (
                                         <option key={p} value={p}>
@@ -468,9 +468,9 @@ export default function InvestigationWorkspace({ caseId, assignedTo, onBack }) {
     };
 
     return (
-        <div className="flex min-h-screen bg-[#D7AADB] text-left">
+        <div className="min-h-screen bg-[#D7AADB] text-left lg:flex">
             <Sidebar activeRole={roleName} activeTab="overview" setActiveTab={goBack} />
-            <main className="flex-1 p-10 max-w-6xl">{renderContent()}</main>
+            <main className="min-w-0 max-w-6xl flex-1 p-4 sm:p-6 lg:p-10">{renderContent()}</main>
         </div>
     );
 }

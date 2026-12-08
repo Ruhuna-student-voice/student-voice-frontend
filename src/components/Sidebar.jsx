@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import logo from '../assets/logo.png'; // Updated to logo.png
+import logo from '../assets/logo.png';
 
 export default function Sidebar({ activeRole, activeTab, setActiveTab }) {
   const navigate = useNavigate();
@@ -12,7 +12,7 @@ export default function Sidebar({ activeRole, activeTab, setActiveTab }) {
   ];
 
   return (
-    <aside className="w-64 bg-white border-r border-[#f1f1f5] flex flex-col justify-between p-6 h-screen sticky top-0 shadow-sm text-left">
+    <aside className="flex w-full shrink-0 flex-col justify-between border-r border-[#f1f1f5] bg-white p-6 text-left shadow-sm lg:sticky lg:top-0 lg:h-screen lg:w-64">
       <div>
         {/* University Logo & Branding Header */}
         <div className="pb-6 border-b border-[#f1f1f5]">
@@ -33,7 +33,7 @@ export default function Sidebar({ activeRole, activeTab, setActiveTab }) {
         {/* Navigation Menu */}
         <div className="mt-6">
           <p className="text-[11px] font-bold text-[#a19fa8] tracking-wider mb-3 uppercase">WORKSPACE</p>
-          <ul className="space-y-1">
+          <ul className="flex flex-wrap gap-1 lg:block lg:space-y-1">
             {navItems.map((item) => (
               <li key={item.id}>
                 <button
@@ -53,7 +53,7 @@ export default function Sidebar({ activeRole, activeTab, setActiveTab }) {
       </div>
 
       {/* Role Footer & Sign out */}
-      <div className="pt-4 border-t border-[#f1f1f5]">
+        <div className="mt-4 border-t border-[#f1f1f5] pt-4 lg:mt-0">
         <p className="text-xs font-semibold text-[#1f1926] mb-1 leading-tight">{activeRole}</p>
         <button type="button" onClick={() => navigate('/staff-login')} className="text-xs text-red-500 hover:underline font-medium">
           Sign out
