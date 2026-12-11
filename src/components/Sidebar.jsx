@@ -1,62 +1,56 @@
 import React from 'react';
-import logo from '../assets/logo.png'; // Updated to logo.png
+import logo from '../assets/logo.png';
 
 export default function Sidebar({ activeRole, activeTab, setActiveTab }) {
   const navItems = [
     { id: 'overview', label: 'Overview' },
-    { id: 'assigned', label: 'Assigned cases' },
+    { id: 'assigned', label: 'Assigned Cases' },
     { id: 'messages', label: 'Messages' },
     { id: 'reports', label: 'Reports' },
-    { id: 'profile', label: 'My profile' },
+    { id: 'profile', label: 'My Profile' },
   ];
 
   return (
-    <aside className="w-64 bg-white border-r border-[#f1f1f5] flex flex-col justify-between p-6 h-screen sticky top-0 shadow-sm text-left">
+    <aside className="w-64 bg-[#0F172A] text-white flex flex-col justify-between h-screen sticky top-0 shadow-xl z-10">
       <div>
-        {/* University Logo & Branding Header */}
-        <div className="pb-6 border-b border-[#f1f1f5]">
-          <div className="w-20 h-20 mb-3 flex items-center justify-start">
-            <img 
-              src={logo} 
-              alt="University Logo" 
-              className="w-full h-full object-contain" 
-            />
-          </div>
+        <div className="p-6 border-b border-slate-700 flex items-center gap-3">
+          <img src={logo} alt="Logo" className="w-10 h-10 object-contain bg-white rounded-full p-1" />
           <div>
-            <h2 className="text-sm font-bold text-[#1f1926] tracking-tight">STUDENT VOICE</h2>
-            <p className="text-[10px] text-[#716e7a] font-semibold tracking-wider uppercase mt-0.5">FACULTY OF SCIENCE</p>
-            <p className="text-[10px] text-[#716e7a] font-semibold tracking-wider uppercase">UNIVERSITY OF RUHUNA</p>
+            <h2 className="text-sm font-bold tracking-wider text-white">Student Voice</h2>
+            <p className="text-[10px] text-slate-400">University of Ruhuna</p>
           </div>
         </div>
-
-        {/* Navigation Menu */}
-        <div className="mt-6">
-          <p className="text-[11px] font-bold text-[#a19fa8] tracking-wider mb-3 uppercase">WORKSPACE</p>
-          <ul className="space-y-1">
-            {navItems.map((item) => (
-              <li key={item.id}>
-                <button
-                  onClick={() => setActiveTab && setActiveTab(item.id)}
-                  className={`w-full text-left px-3 py-2 text-xs font-semibold rounded-xl transition-colors ${
-                    activeTab === item.id
-                      ? 'bg-[#e4c1f9] text-[#4a154b]'
-                      : 'text-[#716e7a] hover:bg-gray-50 hover:text-[#1f1926]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+        
+        <nav className="mt-6 px-4 space-y-2">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab && setActiveTab(item.id)}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+                activeTab === item.id
+                  ? 'bg-[#6B21A8] text-white'
+                  : 'text-slate-400 hover:bg-slate-800'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
       </div>
 
-      {/* Role Footer & Sign out */}
-      <div className="pt-4 border-t border-[#f1f1f5]">
-        <p className="text-xs font-semibold text-[#1f1926] mb-1 leading-tight">{activeRole}</p>
-        <a href="#signout" onClick={(e) => { e.preventDefault(); alert('Signed out successfully!'); }} className="text-xs text-red-500 hover:underline font-medium">
+      <div className="p-4 border-t border-slate-700">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-white">
+            {activeRole?.substring(0, 2).toUpperCase() || 'OF'}
+          </div>
+          <div>
+            <p className="text-sm font-medium text-white">Dr. Nimal</p>
+            <p className="text-xs text-slate-400">{activeRole}</p>
+          </div>
+        </div>
+        <button className="flex items-center gap-2 text-sm text-red-400 hover:text-red-300 w-full">
           Sign out
-        </a>
+        </button>
       </div>
     </aside>
   );
