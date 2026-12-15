@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Sidebar from './Sidebar';
 import CaseFilters, { Pagination } from './CaseFilters';
 import useCaseList from '../hooks/useCaseList';

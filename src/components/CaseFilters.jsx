@@ -1,4 +1,3 @@
-import React from 'react';
 import { EMPTY_FILTERS } from '../hooks/useCaseList';
 
 const STATUSES = [

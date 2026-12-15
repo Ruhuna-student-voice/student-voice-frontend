@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Heading } from '../components/UI';
 import { roles } from '../data';
 import { api } from '../api';

@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const API_URL = 'http://127.0.0.1:8000/api/officer';
+import { BASE } from '../api';
+
+const API_URL = `${BASE}/officer`;
 const PER_PAGE = 15;
 
 export const EMPTY_FILTERS = { search: '', status: '', priority: '', sort: 'urgent' };

@@ -1,5 +1,5 @@
 
-const BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
+export const BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
 
 function networkError() {
     const err = new Error(`Cannot reach the server at ${BASE}. Is Laravel running (php artisan serve)?`);
