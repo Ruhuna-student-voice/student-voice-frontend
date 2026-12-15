@@ -1,4 +1,3 @@
-import React from 'react';
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function CaseFilters({ filters, onChange, hideStatus }) {

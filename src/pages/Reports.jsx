@@ -25,8 +25,7 @@ export default function Reports({ dean = false }) {
         [downloadError, setDownloadError] = useState(null);
 
     const load = useCallback(params => {
-        setLoading(true);
-        setError(null);
+
 
         return api.report(dean, params)
             .then(r => setReport(r.data))
@@ -48,11 +47,15 @@ export default function Reports({ dean = false }) {
         }
 
         const params = { from, to };
+        setLoading(true);
+        setError(null);
         setApplied(params);
         load(params);
     };
 
     const clear = () => {
+        setLoading(true);
+        setError(null);
         setFrom('');
         setTo('');
         setApplied({ from: '', to: '' });

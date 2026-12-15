@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { 
   LayoutDashboard, FileText, MessageSquare, BarChart3, 
   Bell, LogOut, Clock, User

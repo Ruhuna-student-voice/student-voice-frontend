@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Eye, EyeOff, Camera, CheckCircle, Save } from 'lucide-react';
 
 export default function Profile() {

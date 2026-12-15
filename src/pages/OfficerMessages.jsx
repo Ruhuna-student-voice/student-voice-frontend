@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import { Search, Send, Paperclip, MoreVertical } from 'lucide-react';
+import { Search, Send, Paperclip } from 'lucide-react';
 
 import { BASE as API_URL } from '../api';
 
@@ -16,7 +16,8 @@ export default function Messages() {
   const [activeContact, setActiveContact] = useState(CONTACTS[0]);
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const messagesEndRef = useRef(null);
 
   // Scroll to bottom when messages change
@@ -27,24 +28,12 @@ export default function Messages() {
   // Fetch messages when active contact changes
   useEffect(() => {
     if (!activeContact) return;
-    setLoading(true);
-    
-    
-    axios.get(`${API_URL}/messages/${activeContact.id}`)
-      .then(res => {
-        setMessages(res.data);
-        setLoading(false);
-      })
-      .catch(err => {
-        console.error("Error fetching messages:", err);
-        
-        setMessages([
-          { id: 1, sender_id: activeContact.id, body: 'Good morning, Dr. Wijesinghe. I saw the escalation notice for the final-year examination re-scrutiny appeal.', created_at: '2026-12-13T10:12:00' },
-          { id: 2, sender_id: 1, body: 'Good morning, Prof. Ratnayake. Yes, the DCSC completed initial verification and flagged it as high priority since graduation clearance is next week.', created_at: '2026-12-13T10:15:00' },
-          { id: 3, sender_id: activeContact.id, body: 'Understood. Please forward the re-scrutiny file for GRV-2026-0389 along with the examiner\'s log so I can sign off before noon.', created_at: '2026-12-13T10:24:00' },
-        ]);
-        setLoading(false);
-      });
+    const controller = new AbortController();
+    axios.get(`${API_URL}/messages/${activeContact.id}`, { signal: controller.signal })
+      .then(res => { if (!controller.signal.aborted) setMessages(res.data); })
+      .catch(() => { if (!controller.signal.aborted) setError('Could not load messages.'); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
   }, [activeContact]);
 
   useEffect(() => {
@@ -99,7 +88,13 @@ export default function Messages() {
           {CONTACTS.map(contact => (
             <div 
               key={contact.id}
-              onClick={() => setActiveContact(contact)}
+              onClick={() => {
+                if (contact === activeContact) return;
+                setLoading(true);
+                setError('');
+                setMessages([]);
+                setActiveContact(contact);
+              }}
               className={`p-4 border-b border-slate-50 cursor-pointer transition-colors ${activeContact?.id === contact.id ? 'bg-[#F8FAFC] border-l-4 border-l-[#6B21A8]' : 'hover:bg-slate-50 border-l-4 border-l-transparent'}`}
             >
               <div className="flex items-center gap-3">
@@ -143,6 +138,7 @@ export default function Messages() {
 
         {/* Messages List */}
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          {error && <p role="alert">{error}</p>}
           {loading && <p className="text-center text-slate-400 text-sm">Loading messages...</p>}
           
           {messages.map((msg, index) => {

@@ -44,14 +44,15 @@ export default function useCaseList(type, lockedStatus = '') {
         return () => clearTimeout(timer);
     }, [filters.search]);
 
-    useEffect(() => {
+    const [previousStatus, setPreviousStatus] = useState(lockedStatus);
+    if (previousStatus !== lockedStatus) {
+        setPreviousStatus(lockedStatus);
         setPage(1);
-    }, [lockedStatus]);
+    }
 
     useEffect(() => {
         let cancelled = false;
-        setLoading(true);
-        setError('');
+        const pending = setTimeout(() => setLoading(true), 150);
 
         const params = { type, page, per_page: PER_PAGE, sort: filters.sort };
         if (debouncedSearch) params.search = debouncedSearch;
@@ -72,10 +73,12 @@ export default function useCaseList(type, lockedStatus = '') {
                 setError('Could not load cases. Please check that the backend is running.');
             })
             .finally(() => {
+                clearTimeout(pending);
                 if (!cancelled) setLoading(false);
             });
 
         return () => {
+            clearTimeout(pending);
             cancelled = true;
         };
     }, [type, page, debouncedSearch, effectiveStatus, filters.priority, filters.sort]);

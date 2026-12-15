@@ -34,7 +34,7 @@ const formatSize = (bytes) =>
 
 export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpdatePriority, onBack }) {
     const [detail, setDetail] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(Boolean(caseData?.id));
     const [error, setError] = useState('');
     const [tab, setTab] = useState('overview');
     const [status, setStatus] = useState('');
@@ -52,10 +52,7 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpd
             : 'Deputy Counselling Student Community';
 
     const loadDetail = useCallback(() => {
-        if (!caseId) {
-            setLoading(false);
-            return;
-        }
+        if (!caseId) return;
         axios
             .get(`${API_URL}/complaints/${caseId}`)
             .then((res) => {

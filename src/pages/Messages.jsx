@@ -53,9 +53,10 @@ export default function Messages({ dean = false }) {
     }, [dean, contactId]);
 
     useEffect(() => {
-        load();
+        const initial = setTimeout(load, 0);
         const timer = setInterval(load, 5000);
         return () => {
+            clearTimeout(initial);
             clearInterval(timer);
             pendingLoad.current?.abort();
         };

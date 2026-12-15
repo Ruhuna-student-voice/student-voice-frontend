@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, clearStaffSession } from '../api';
-import Header from '../components/Header/Header';
+import Header from '../components/Header';
 
 const roleRoutes = {
   'Deputy Proctor': '/deputy-proctor',
