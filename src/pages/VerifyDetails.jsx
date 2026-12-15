@@ -74,7 +74,7 @@ export default function VerifyDetails() {
             name="regNo"
             value={form.regNo}
             onChange={onChange}
-            placeholder="e.g. SC/2023/12345"
+            placeholder="e.g. SC/2023/12345 or SC/ab/2023/12345"
             required
           />
 
