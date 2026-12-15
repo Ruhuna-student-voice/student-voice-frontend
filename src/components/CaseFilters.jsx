@@ -23,9 +23,9 @@ export default function CaseFilters({ filters, onChange, hideStatus }) {
           className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#6B21A8]"
         >
           <option value="">All statuses</option>
-          <option value="Submitted">Submitted</option>
-          <option value="Under investigation">Under investigation</option>
-          <option value="Resolved">Resolved</option>
+          {['Submitted','Under review','Assigned','Under investigation','Awaiting information',
+            'Awaiting decision','Escalated','Resolved','Rejected','Closed','Reopened'].map(status =>
+            <option key={status} value={status}>{status}</option>)}
         </select>
       )}
 

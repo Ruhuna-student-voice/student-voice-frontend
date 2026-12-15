@@ -98,11 +98,9 @@ export default function Messages({ dean = false }) {
 
     return <>
         <Heading
-            role={dean ? roles.dean : roles.proctor}
+            role={dean === 'officer' ? sessionStorage.getItem('sv_staff_role') : dean ? roles.dean : roles.proctor}
             title="Messages"
-            description={dean
-                ? 'Send messages to the Deputy Proctor.'
-                : 'Send messages to the Dean.'}
+            description="Send a private message to a staff member."
         />
 
         {error &&
@@ -113,7 +111,7 @@ export default function Messages({ dean = false }) {
 
         {thread?.contacts.length > 1 &&
             <label className="mb-4 block max-w-lg text-sm font-semibold">
-                {dean ? 'Choose a Deputy Proctor' : 'Choose a Dean'}
+                Choose a recipient
                 <select
                     value={contactId}
                     onChange={chooseContact}
@@ -123,7 +121,7 @@ export default function Messages({ dean = false }) {
                     <option value="">Select a recipient</option>
                     {thread.contacts.map(contact =>
                         <option key={contact.id} value={contact.id}>
-                            {contact.name} ({contact.email}){contact.unread_count ? ` · ${contact.unread_count} unread` : ''}
+                            {contact.name} · {contact.role} ({contact.email}){contact.unread_count ? ` · ${contact.unread_count} unread` : ''}
                         </option>
                     )}
                 </select>
@@ -131,7 +129,7 @@ export default function Messages({ dean = false }) {
         }
 
         {thread?.contacts.length === 0 &&
-            <p className="text-muted">No {dean ? 'Deputy Proctor' : 'Dean'} accounts are available for messaging.</p>
+            <p className="text-muted">No other staff accounts are available for messaging.</p>
         }
 
         {thread && contactId && !activeThread && !error &&

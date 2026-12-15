@@ -14,7 +14,7 @@ import './styles.css';
 import './index.css';
 
 // Keep deep links usable on GitHub Pages, which serves only static files.
-const app = import.meta.env.BASE_URL === '/'
+const app = ['/', '/build/'].includes(import.meta.env.BASE_URL)
   ? <BrowserRouter><App /></BrowserRouter>
   : <HashRouter><App /></HashRouter>;
 

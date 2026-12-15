@@ -45,6 +45,7 @@ export default function Profile({ dean = false }) {
             const r = await api.updateProfile(dean, { name });
             setProfile(r.data);
             setName(r.data.name);
+            sessionStorage.setItem('sv_staff_name', r.data.name);
             setSaved(true);
         } catch (err) {
             const first = Object.values(err.errors || {}).flat()[0];
@@ -58,7 +59,7 @@ export default function Profile({ dean = false }) {
 
     return <>
         <Heading
-            role={dean ? roles.dean : roles.proctor}
+            role={dean === 'officer' ? sessionStorage.getItem('sv_staff_role') : dean ? roles.dean : roles.proctor}
             title="My profile"
             description="View your account details and update your display name."
         />

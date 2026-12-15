@@ -1,3 +1,4 @@
+import { track } from '../tracking'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -12,27 +13,29 @@ export default function TrackCase() {
   const [recoverEmail, setRecoverEmail] = useState('')
   const [recoverMessage, setRecoverMessage] = useState('')
 
-  const sendCode = () => {
-    if (!reference.trim() || !email.trim()) {
-      setError('Enter your case reference number and verified email first.')
-      return
-    }
+  const [busy, setBusy] = useState(false)
+  const details = { reference: reference.trim().toUpperCase(), email: email.trim() }
+  const sendCode = async () => {
+    setBusy(true)
     setError('')
-    setCodeSent(true)
+    setCodeSent(false)
+    setCode('')
+    try {
+      await track('send', details)
+      setCodeSent(true)
+    } catch (err) { setError(err.message) }
+    finally { setBusy(false) }
   }
-
-  const viewCase = (e) => {
-    e.preventDefault()
-    if (!codeSent) {
-      setError('Request an access code first.')
-      return
-    }
-    if (code.length !== 6) {
-      setError('Enter the 6-digit access code.')
-      return
-    }
-    setError('')
-    navigate(`/case/${encodeURIComponent(reference.trim().toUpperCase())}`)
+  const viewCase = async event => {
+    event.preventDefault()
+    if (!codeSent || code.length !== 6) return setError('Request and enter a six-digit code first.')
+    setBusy(true)
+    try {
+      const result = await track('check', { ...details, code })
+      sessionStorage.setItem('sv_tracking', result.token)
+      navigate('/case/' + encodeURIComponent(details.reference))
+    } catch (err) { setError(err.message) }
+    finally { setBusy(false) }
   }
 
   return (
@@ -64,10 +67,10 @@ export default function TrackCase() {
             />
           </label>
 
-          <button type="button" className="btn btn--primary" onClick={sendCode}>
+          <button type="button" className="btn btn--primary" disabled={busy} onClick={sendCode}>
             Send access code
           </button>
-          {codeSent && <p className="hint hint--ok">An access code has been sent to your email.</p>}
+          {codeSent && <p className="hint hint--ok">If your details match, check your email for a code valid for 10 minutes.</p>}
 
           <label className="field field--spaced">
             <span className="field__label">Access code</span>
@@ -82,7 +85,7 @@ export default function TrackCase() {
             />
           </label>
 
-          <button type="submit" className="btn btn--soft">
+          <button type="submit" disabled={busy} className="btn btn--soft">
             View my case
           </button>
 
@@ -97,13 +100,14 @@ export default function TrackCase() {
           {recoverOpen && (
             <form
               className="mt-4 text-left"
-              onSubmit={(event) => {
-                event.preventDefault();
-                setRecoverMessage(
-                  recoverEmail.trim()
-                    ? 'Online reference recovery is currently unavailable.'
-                    : 'Enter the email used for your submission.'
-                );
+              onSubmit={async event => {
+                event.preventDefault()
+                setBusy(true)
+                try {
+                  const result = await track('recover', { email: recoverEmail.trim() })
+                  setRecoverMessage(result.message)
+                } catch (err) { setRecoverMessage(err.message) }
+                finally { setBusy(false) }
               }}
             >
               <label className="field">
@@ -116,7 +120,7 @@ export default function TrackCase() {
                   placeholder="Enter your verified email"
                 />
               </label>
-              <button type="submit" className="btn btn--soft">Request reference</button>
+              <button type="submit" disabled={busy} className="btn btn--soft">Request reference</button>
               {recoverMessage && <p className="hint" role="status">{recoverMessage}</p>}
             </form>
           )}

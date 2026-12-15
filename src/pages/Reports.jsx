@@ -79,7 +79,7 @@ export default function Reports({ dean = false }) {
 
     return <>
         <Heading
-            role={dean ? roles.dean : roles.proctor}
+            role={dean === 'officer' ? sessionStorage.getItem('sv_staff_role') : dean ? roles.dean : roles.proctor}
             title="Reports"
             description="Create a report of your cases and download it as a PDF."
         />

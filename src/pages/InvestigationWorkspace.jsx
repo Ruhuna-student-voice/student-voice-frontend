@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
-import Sidebar from '../components/Sidebar';
+import axios from '../officer';
+
 
 import { BASE } from '../api';
 
@@ -15,6 +15,8 @@ const STATUS_OPTIONS = [
     'Awaiting decision',
     'Resolved',
     'Escalated',
+    'Rejected',
+    'Closed',
 ];
 
 const PRIORITY_OPTIONS = ['Low', 'Medium', 'High'];
@@ -83,8 +85,8 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpd
                 loadDetail();
                 return true;
             })
-            .catch(() => {
-                setMessage('Action failed. Please try again.');
+            .catch((error) => {
+                setMessage(error.response?.data?.message || 'Action failed. Please try again.');
                 return false;
             })
             .finally(() => setSaving(false));
@@ -95,7 +97,7 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpd
             setMessage('Please write the student-visible update first.');
             return;
         }
-        runStatusUpdate(status, { student_message: studentUpdate }, 'Progress update published.').then(
+        runStatusUpdate(status, { student_message: studentUpdate, reason: reason || null }, 'Progress update published.').then(
             (ok) => ok && setStudentUpdate('')
         );
     };
@@ -219,13 +221,13 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpd
             const updates = detail.history.filter((h) => h.student_message);
             return (
                 <div className="space-y-3">
-                    <h3 className="text-sm font-bold text-[#1f1926]">Student-visible updates</h3>
+                    <h3 className="text-sm font-bold text-[#1f1926]">Student conversation</h3>
                     {updates.length === 0 && (
                         <p className="text-xs text-[#716e7a]">No updates have been published yet.</p>
                     )}
                     {updates.map((h) => (
                         <div key={h.id} className="p-3 bg-[#f8f8fa] rounded-xl border border-[#f1f1f5]">
-                            <p className="text-xs text-[#1f1926]">{h.student_message}</p>
+                            <p className="text-xs text-[#1f1926]">{h.student_action ? 'Student · ' + h.student_action : 'Team'} — {h.student_message}</p>
                             <p className="text-[10px] text-[#a19fa8] mt-1">{formatDate(h.created_at)}</p>
                         </div>
                     ))}
@@ -243,7 +245,7 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpd
                     {detail.history.map((h) => (
                         <div key={h.id} className="p-3 bg-[#f8f8fa] rounded-xl border border-[#f1f1f5]">
                             <p className="text-xs font-semibold text-[#4a154b]">
-                                {h.old_status === h.new_status ? 'Priority update' : `${h.old_status || 'New'} to ${h.new_status}`}
+                                {h.old_status === h.new_status ? (h.student_action || 'Case update') : `${h.old_status || 'New'} to ${h.new_status}`}
                             </p>
                             {h.reason && <p className="text-xs text-[#716e7a] mt-1">Reason: {h.reason}</p>}
                             <p className="text-[10px] text-[#a19fa8] mt-1">{formatDate(h.created_at)}</p>
@@ -368,6 +370,24 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpd
                     </div>
 
                     <div className="bg-white rounded-2xl border border-[#f1f1f5] shadow-sm p-6 h-fit space-y-4">
+                        <label className="block text-xs font-semibold">Assigned Deputy Proctor
+                            <select className="w-full rounded-xl border p-2 mt-2" disabled={saving}
+                                value={detail.assigned_deputy_proctor_id ?? ''}
+                                onChange={async e => {
+                                    setSaving(true);
+                                    try {
+                                        await axios.patch(API_URL + '/complaints/' + caseId + '/assignment',
+                                            { proctor_id: e.target.value || null });
+                                        loadDetail();
+                                        setMessage('Assignment updated.');
+                                    } catch (error) {
+                                        setMessage(error.response?.data?.message || 'Could not update assignment.');
+                                    } finally { setSaving(false); }
+                                }}>
+                                <option value="">Unassigned</option>
+                                {detail.proctors.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                            </select>
+                        </label>
                         <h2 className="text-lg font-bold text-[#1f1926]">
                             {detail.type === 'Grievance' ? 'Manage this grievance' : 'Manage this complaint'}
                         </h2>
@@ -379,6 +399,7 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpd
                                 onChange={(e) => setStatus(e.target.value)}
                                 className="w-full border border-[#e4e2ea] rounded-xl px-3 py-2 text-xs bg-white"
                             >
+                                {status === 'Reopened' && <option value="Reopened">Reopened</option>}
                                 {STATUS_OPTIONS.map((s) => (
                                     <option key={s} value={s}>
                                         {s}
@@ -471,8 +492,8 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpd
 
     return (
         <div className="flex min-h-screen bg-[#D7AADB] text-left">
-            <Sidebar activeRole={roleName} activeTab="overview" setActiveTab={goBack} />
-            <main className="flex-1 p-10 max-w-6xl">{renderContent()}</main>
+
+            <main className="flex-1 mx-auto p-4 md:p-10 max-w-6xl"><button onClick={goBack} className="btn btn--soft mb-4">← Back to dashboard</button>{renderContent()}</main>
         </div>
     );
 }

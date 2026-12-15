@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Heading, Modal } from '../components/UI';
 import { roles } from '../data';
-import { api } from '../api';
+import { api, BASE, staffHeaders } from '../api';
 
 const emptyForm = { decision: '', rationale: '', outcome: '' };
 
@@ -213,7 +213,17 @@ export default function DeanDecision({ id = null }) {
                     ? <ul className="mt-2 space-y-3">
                         {evidenceItems.map(ev =>
                             <li key={ev.id}>
-                                <p className="font-semibold">{ev.title}</p>
+                                <button type="button" className="font-semibold underline" onClick={async () => {
+                                    try {
+                                        const res = await fetch(BASE + '/dean/cases/' + caseId + '/files/' + ev.id, { headers: staffHeaders() });
+                                        if (!res.ok) throw new Error('Evidence unavailable');
+                                        const link = document.createElement('a');
+                                        link.href = URL.createObjectURL(await res.blob());
+                                        link.download = ev.title;
+                                        link.click();
+                                        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+                                    } catch { window.alert('Could not download this evidence.'); }
+                                }}>{ev.title}</button>
                                 <p className="text-xs text-muted">Submitted by {ev.submitted_by} · {ev.submitted_on}</p>
                                 {ev.description && <p className="mt-1 text-muted">{ev.description}</p>}
                             </li>

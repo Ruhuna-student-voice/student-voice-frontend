@@ -93,7 +93,7 @@ export default function WriteCase() {
             + Upload supporting evidence
           </button>
           <p className="mt-3 text-xs text-muted">
-            Select files or drag them here · Images and documents
+            Select files or drag them here · Images, documents or videos · Up to 5 files, 5 MB each
           </p>
           <input
             ref={fileRef}

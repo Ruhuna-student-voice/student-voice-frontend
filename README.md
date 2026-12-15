@@ -1,3 +1,5 @@
+[Run the integrated Student Voice app locally](https://github.com/Ruhuna-student-voice/student-voice-backend/blob/integration/student-voice/LOCAL.md)
+
 # Student Voice — Student Grievance and Complaint Management System
 
 Frontend of the Student Voice project for the Faculty of Science, University of Ruhuna.

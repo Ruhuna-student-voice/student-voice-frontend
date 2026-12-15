@@ -1,5 +1,5 @@
 
-export const BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
+export const BASE = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://127.0.0.1:8000/api')).replace(/\/$/, '');
 
 function networkError() {
     const err = new Error(`Cannot reach the server at ${BASE}. Is Laravel running (php artisan serve)?`);
@@ -14,7 +14,7 @@ export function clearStaffSession() {
     sessionStorage.removeItem('sv_staff_name');
 }
 
-function staffHeaders() {
+export function staffHeaders() {
     const token = sessionStorage.getItem('sv_staff_token');
     return token ? { Authorization: `Bearer ${token}` } : {};
 }
@@ -47,7 +47,7 @@ async function request(path, options = {}) {
     return body;
 }
 
-const area = dean => (dean ? 'dean' : 'deputy-proctor');
+const area = dean => dean === 'officer' ? 'officer' : (dean ? 'dean' : 'deputy-proctor');
 
 const query = (params = {}) => {
     const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();

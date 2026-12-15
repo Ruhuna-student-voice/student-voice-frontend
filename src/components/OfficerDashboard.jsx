@@ -1,13 +1,15 @@
+import { api, clearStaffSession } from '../api';
+import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { 
-  LayoutDashboard, FileText, MessageSquare, BarChart3, 
-  Bell, LogOut, Clock, User
+import {
+  LayoutDashboard, FileText, MessageSquare, BarChart3,
+  LogOut, Clock, User
 } from 'lucide-react';
 import useCaseList from '../hooks/useCaseList';
 import CaseFilters, { Pagination } from './CaseFilters';
-import Messages from '../pages/OfficerMessages'; 
-import Reports from '../pages/OfficerReports';
-import Profile from '../pages/OfficerProfile'; // 🚨 අලුත් Profile එක import කළා
+import Messages from '../pages/Messages';
+import Reports from '../pages/Reports';
+import Profile from '../pages/Profile'; // 🚨 අලුත් Profile එක import කළා
 
 const PRIORITY_STYLES = {
   High: 'bg-red-100 text-red-700',
@@ -16,8 +18,20 @@ const PRIORITY_STYLES = {
 };
 
 export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
+  const navigate = useNavigate();
+  const name = sessionStorage.getItem('sv_staff_name') || config.role;
+  const logout = async () => {
+    try {
+      await api.staffLogout();
+    } catch (error) {
+      if (error.status !== 401) window.alert('Local session cleared. Server sign-out could not be confirmed.');
+    } finally {
+      clearStaffSession();
+      navigate('/staff-login', { replace: true });
+    }
+  };
   const [activeTab, setActiveTab] = useState('overview');
-  
+
   const { cases, stats, meta, filters, changeFilters, goToPage, loading, error } = useCaseList(
     config.type,
     activeTab === 'assigned' ? 'Under investigation' : ''
@@ -30,9 +44,9 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC]">
+    <div className="flex flex-col md:flex-row min-h-screen bg-[#F8FAFC]">
       {/* Sidebar */}
-      <aside className="w-64 bg-[#0F172A] text-white flex flex-col justify-between h-screen sticky top-0 shadow-xl z-10">
+      <aside className="md:w-64 md:shrink-0 bg-[#0F172A] text-white flex flex-col justify-between md:h-screen md:sticky top-0 shadow-xl z-10">
         <div>
           <div className="p-6 border-b border-slate-700">
             <h2 className="text-xl font-bold tracking-wider text-white">Student Voice</h2>
@@ -58,27 +72,27 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
         </div>
         <div className="p-4 border-t border-slate-700">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-white">NW</div>
+            <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-white">{name.charAt(0)}</div>
             <div>
-              <p className="text-sm font-medium text-white">Dr. Nimal Wijesinghe</p>
+              <p className="text-sm font-medium text-white">{name}</p>
               <p className="text-xs text-slate-400">{config.role}</p>
             </div>
           </div>
-          <button className="flex items-center gap-2 text-sm text-red-400 hover:text-red-300">
+          <button onClick={logout} className="flex items-center gap-2 text-sm text-red-400 hover:text-red-300">
             <LogOut size={16} /> Sign out
           </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-8">
+      <main className="flex-1 min-w-0 p-4 md:p-8">
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-2xl font-bold text-[#0F172A]">{config.heading}</h1>
             <p className="text-sm text-slate-500">Manage and investigate {config.type} cases</p>
           </div>
           <div className="flex items-center gap-4">
-            <button className="p-2 bg-white rounded-full shadow-sm text-slate-600 hover:bg-slate-50 border border-slate-100"><Bell size={20} /></button>
+
           </div>
         </div>
 
@@ -108,7 +122,7 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
               <h2 className="text-lg font-bold text-[#0F172A] mb-4">
                 {activeTab === 'assigned' ? config.assignedTitle : config.tableTitle || "Cases requiring attention"}
               </h2>
-              
+
               <CaseFilters filters={filters} onChange={changeFilters} hideStatus={activeTab === 'assigned'} />
 
               <p className="text-xs text-slate-500 mb-3">
@@ -134,8 +148,8 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
                     {loading && <tr><td colSpan="7" className="text-center py-8 text-slate-500">Loading cases...</td></tr>}
                     {!loading && cases.length === 0 && <tr><td colSpan="7" className="text-center py-8 text-slate-500">No cases found.</td></tr>}
                     {!loading && cases.map((item) => (
-                      <tr 
-                        key={item.id} 
+                      <tr
+                        key={item.id}
                         onClick={() => handleOpenWorkspace(item)}
                         className={`cursor-pointer transition-colors ${item.isOverdue ? 'bg-red-50 hover:bg-red-100' : 'hover:bg-slate-50'}`}
                       >
@@ -176,17 +190,17 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
 
         {/* Messages Tab */}
         {activeTab === 'messages' && (
-          <Messages />
+          <Messages dean="officer" />
         )}
 
         {/* Reports Tab */}
         {activeTab === 'reports' && (
-          <Reports />
+          <Reports dean="officer" />
         )}
 
         {/* 🚨 Profile Tab - දැන් අපේ අලුත් Profile එක වැඩ කරනවා 🚨 */}
         {activeTab === 'profile' && (
-          <Profile />
+          <Profile dean="officer" />
         )}
 
       </main>
