@@ -8,7 +8,13 @@
   --color-primary: #69436f;
   --color-soft: #f3e8f5;
   --color-line: #e6dce9;
-  --color-action: #d9abe1;
+  --color-action: #d7aadb;
+  --color-card: #fff;
+  --color-page: var(--color-canvas);
+  --color-plum: var(--color-primary);
+  --color-plum-dark: var(--color-ink);
+  --color-lilac: var(--color-action);
+  --color-lilac-soft: var(--color-soft);
   --font-sans: 'Manrope', sans-serif;
 }
 

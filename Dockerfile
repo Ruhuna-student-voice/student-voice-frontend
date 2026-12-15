@@ -10,9 +10,6 @@ COPY package*.json ./
 # Install dependencies
 RUN npm ci
 
-# Install the Linux native binding required by Rolldown
-RUN npm install --no-save --package-lock=false @rolldown/binding-linux-x64-gnu@1.2.19
-
 # Copy project files
 COPY . .
 

@@ -23,9 +23,6 @@ export default function Profile({ dean = false }) {
     useEffect(() => {
         let cancelled = false;
 
-        setLoading(true);
-        setError(null);
-
         api.profile(dean)
             .then(r => {
                 if (cancelled) return;

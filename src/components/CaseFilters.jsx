@@ -29,7 +29,7 @@ export default function CaseFilters({ filters, onChange, hideStatus = false }) {
                 value={filters.search}
                 onChange={(e) => update('search', e.target.value)}
                 placeholder="Search by reference or keyword..."
-                className="flex-1 min-w-[220px] border border-[#e4e2ea] rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-[#a855f7]"
+                className="min-w-0 flex-[1_1_220px] border border-[#e4e2ea] rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-[#a855f7]"
             />
             {!hideStatus && (
                 <select
