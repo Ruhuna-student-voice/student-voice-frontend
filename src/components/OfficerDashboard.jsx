@@ -1,188 +1,195 @@
-import { useSearchParams } from 'react-router-dom';
-import StaffLayout from './StaffLayout';
-import StaffMetrics from './StaffMetrics';
-import { Badge, Button, Heading } from './UI';
-import CaseFilters, { Pagination } from './CaseFilters';
+import React, { useState } from 'react';
+import { 
+  LayoutDashboard, FileText, MessageSquare, BarChart3, 
+  Bell, LogOut, Clock, User
+} from 'lucide-react';
 import useCaseList from '../hooks/useCaseList';
+import CaseFilters, { Pagination } from './CaseFilters';
+import Messages from '../pages/OfficerMessages'; 
+import Reports from '../pages/OfficerReports';
+import Profile from '../pages/OfficerProfile'; // 🚨 අලුත් Profile එක import කළා
 
 const PRIORITY_STYLES = {
-    High: 'bg-red-100 text-red-700',
-    Medium: 'bg-yellow-100 text-yellow-800',
-    Low: 'bg-green-100 text-green-700',
+  High: 'bg-red-100 text-red-700',
+  Medium: 'bg-yellow-100 text-yellow-800',
+  Low: 'bg-green-100 text-green-700',
 };
 
-const formatShortDate = (value) =>
-    value
-        ? new Date(`${value}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
-        : '';
-
-const dayWord = (n) => (n === 1 ? 'day' : 'days');
-
-function ClockIcon() {
-    return (
-        <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-        >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
-        </svg>
-    );
-}
-
-function DueCell({ item }) {
-    if (item.daysLeft === null || item.daysLeft === undefined) {
-        return <span className="text-xs text-[#a19fa8]">-</span>;
-    }
-
-    if (item.isOverdue) {
-        const n = Math.abs(item.daysLeft);
-        return (
-            <>
-                <p className="flex items-center gap-1 text-xs font-semibold text-red-700">
-                    <ClockIcon />
-                    Overdue {n} {dayWord(n)}
-                </p>
-                <p className="text-[11px] text-[#716e7a]">Due {formatShortDate(item.dueDate)}</p>
-            </>
-        );
-    }
-
-    if (item.daysLeft <= 2) {
-        const label =
-            item.daysLeft === 0 ? 'Due today' : `Due in ${item.daysLeft} ${dayWord(item.daysLeft)}`;
-        return (
-            <>
-                <p className="flex items-center gap-1 text-xs font-semibold text-amber-700">
-                    <ClockIcon />
-                    {label}
-                </p>
-                <p className="text-[11px] text-[#716e7a]">Due {formatShortDate(item.dueDate)}</p>
-            </>
-        );
-    }
-
-    return <p className="text-xs text-[#1f1926]">{formatShortDate(item.dueDate)}</p>;
-}
-
 export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
-    const [searchParams, setSearchParams] = useSearchParams();
-    const requestedTab = searchParams.get('tab');
-    const activeTab = ['assigned', 'messages', 'reports', 'profile'].includes(requestedTab) ? requestedTab : 'overview';
-    const isAssignedTab = activeTab === 'assigned';
+  const [activeTab, setActiveTab] = useState('overview');
+  
+  const { cases, stats, meta, filters, changeFilters, goToPage, loading, error } = useCaseList(
+    config.type,
+    activeTab === 'assigned' ? 'Under investigation' : ''
+  );
 
-    const { cases, stats, meta, filters, changeFilters, goToPage, loading, error } = useCaseList(
-        config.type,
-        isAssignedTab ? 'Under investigation' : ''
-    );
+  const handleOpenWorkspace = (caseItem) => {
+    if (onNavigateToWorkspace && caseItem) {
+      onNavigateToWorkspace(caseItem);
+    }
+  };
 
-    const hasFilters = filters.search || filters.status || filters.priority;
+  return (
+    <div className="flex min-h-screen bg-[#F8FAFC]">
+      {/* Sidebar */}
+      <aside className="w-64 bg-[#0F172A] text-white flex flex-col justify-between h-screen sticky top-0 shadow-xl z-10">
+        <div>
+          <div className="p-6 border-b border-slate-700">
+            <h2 className="text-xl font-bold tracking-wider text-white">Student Voice</h2>
+            <p className="text-xs text-slate-400 mt-1">University of Ruhuna</p>
+          </div>
+          <nav className="mt-6 px-4 space-y-2">
+            <button onClick={() => setActiveTab('overview')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'overview' ? 'bg-[#6B21A8] text-white' : 'text-slate-400 hover:bg-slate-800'}`}>
+              <LayoutDashboard size={18} /> Overview
+            </button>
+            <button onClick={() => setActiveTab('assigned')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'assigned' ? 'bg-[#6B21A8] text-white' : 'text-slate-400 hover:bg-slate-800'}`}>
+              <FileText size={18} /> Assigned Cases
+            </button>
+            <button onClick={() => setActiveTab('messages')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'messages' ? 'bg-[#6B21A8] text-white' : 'text-slate-400 hover:bg-slate-800'}`}>
+              <MessageSquare size={18} /> Messages
+            </button>
+            <button onClick={() => setActiveTab('reports')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'reports' ? 'bg-[#6B21A8] text-white' : 'text-slate-400 hover:bg-slate-800'}`}>
+              <BarChart3 size={18} /> Reports
+            </button>
+            <button onClick={() => setActiveTab('profile')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'profile' ? 'bg-[#6B21A8] text-white' : 'text-slate-400 hover:bg-slate-800'}`}>
+              <User size={18} /> My Profile
+            </button>
+          </nav>
+        </div>
+        <div className="p-4 border-t border-slate-700">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-white">NW</div>
+            <div>
+              <p className="text-sm font-medium text-white">Dr. Nimal Wijesinghe</p>
+              <p className="text-xs text-slate-400">{config.role}</p>
+            </div>
+          </div>
+          <button className="flex items-center gap-2 text-sm text-red-400 hover:text-red-300">
+            <LogOut size={16} /> Sign out
+          </button>
+        </div>
+      </aside>
 
-    const changeTab = (tab) => {
-        if ((tab === 'assigned') !== isAssignedTab) goToPage(1);
-        setSearchParams(tab === 'overview' ? {} : { tab });
-    };
+      {/* Main Content */}
+      <main className="flex-1 p-8">
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-2xl font-bold text-[#0F172A]">{config.heading}</h1>
+            <p className="text-sm text-slate-500">Manage and investigate {config.type} cases</p>
+          </div>
+          <div className="flex items-center gap-4">
+            <button className="p-2 bg-white rounded-full shadow-sm text-slate-600 hover:bg-slate-50 border border-slate-100"><Bell size={20} /></button>
+          </div>
+        </div>
 
-    const handleOpenWorkspace = (caseItem) => {
-        if (onNavigateToWorkspace && caseItem) {
-            onNavigateToWorkspace(caseItem);
-        }
-    };
+        {/* Overview & Assigned Tab */}
+        {(activeTab === 'overview' || activeTab === 'assigned') && (
+          <>
+            <div className="grid grid-cols-4 gap-6 mb-8">
+              <div className="bg-[#F3E8FF] p-5 rounded-2xl border border-[#E9D5FF] shadow-sm">
+                <p className="text-sm text-[#6B21A8] font-medium mb-2">Total Active Cases</p>
+                <p className="text-3xl font-bold text-[#4C1D95]">{stats.open}</p>
+              </div>
+              <div className="bg-[#E0F2FE] p-5 rounded-2xl border border-[#BAE6FD] shadow-sm">
+                <p className="text-sm text-[#0369A1] font-medium mb-2">Under Investigation</p>
+                <p className="text-3xl font-bold text-[#0C4A6E]">{stats.under_investigation}</p>
+              </div>
+              <div className="bg-[#DCFCE7] p-5 rounded-2xl border border-[#BBF7D0] shadow-sm">
+                <p className="text-sm text-[#15803D] font-medium mb-2">Resolved This Month</p>
+                <p className="text-3xl font-bold text-[#14532D]">{stats.resolved_this_month}</p>
+              </div>
+              <div className="bg-[#FEF9C3] p-5 rounded-2xl border border-[#FEF08A] shadow-sm">
+                <p className="text-sm text-[#A16207] font-medium mb-2">Pending & Overdue</p>
+                <p className="text-3xl font-bold text-[#713F12]">{stats.awaiting_decision}</p>
+              </div>
+            </div>
 
-    const statsRows = config.metrics.map(([key, label]) => ({ key, label, value: loading || error ? null : stats[key] }));
-    const columns = isAssignedTab
-        ? ['Reference / subject', 'Type', 'Status', 'Priority', 'Opened', 'Due', 'Updated']
-        : ['Reference / subject', 'Type', 'Status', 'Updated'];
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+              <h2 className="text-lg font-bold text-[#0F172A] mb-4">
+                {activeTab === 'assigned' ? config.assignedTitle : config.tableTitle || "Cases requiring attention"}
+              </h2>
+              
+              <CaseFilters filters={filters} onChange={changeFilters} hideStatus={activeTab === 'assigned'} />
 
-    return (
-        <StaffLayout role={config.role} active={activeTab} onTabChange={changeTab}>
-            <Heading role={config.eyebrow} title={config.heading} description={config.subtitle} />
+              <p className="text-xs text-slate-500 mb-3">
+                Showing {meta.total > 0 ? `${meta.from} to ${meta.to} of ${meta.total} cases` : '0 cases'}
+              </p>
 
-            {(activeTab === 'overview' || isAssignedTab) && (
-                <>
-                    <StaffMetrics stats={statsRows} />
-                    <section className="staff-cases">
-                        <h2>{isAssignedTab ? config.assignedTitle : 'Cases requiring attention'}</h2>
+              {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
 
-                        {isAssignedTab && <CaseFilters filters={filters} onChange={changeFilters} hideStatus />}
-                        {error && <p role="alert" className="mb-3 text-sm text-red-700">{error}</p>}
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className="text-xs font-semibold text-slate-400 border-b border-slate-100 uppercase bg-slate-50/50">
+                      <th className="py-3 pl-4 rounded-tl-lg">Reference / Subject</th>
+                      <th className="py-3">Type</th>
+                      <th className="py-3">Status</th>
+                      <th className="py-3">Priority</th>
+                      <th className="py-3">Opened</th>
+                      <th className="py-3">Due</th>
+                      <th className="py-3 rounded-tr-lg">Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-50 text-sm">
+                    {loading && <tr><td colSpan="7" className="text-center py-8 text-slate-500">Loading cases...</td></tr>}
+                    {!loading && cases.length === 0 && <tr><td colSpan="7" className="text-center py-8 text-slate-500">No cases found.</td></tr>}
+                    {!loading && cases.map((item) => (
+                      <tr 
+                        key={item.id} 
+                        onClick={() => handleOpenWorkspace(item)}
+                        className={`cursor-pointer transition-colors ${item.isOverdue ? 'bg-red-50 hover:bg-red-100' : 'hover:bg-slate-50'}`}
+                      >
+                        <td className="py-4 pl-4">
+                          <p className="text-xs font-bold text-slate-500 mb-0.5">{item.reference}</p>
+                          <p className="text-[#0F172A] font-medium">{item.subject}</p>
+                        </td>
+                        <td className="py-4 text-slate-500">{item.type}</td>
+                        <td className="py-4">
+                          <span className="px-2 py-1 bg-[#F3E8FF] text-[#6B21A8] rounded-md text-xs font-medium">
+                            {item.status}
+                          </span>
+                        </td>
+                        <td className="py-4">
+                          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${PRIORITY_STYLES[item.priority] || PRIORITY_STYLES.Medium}`}>
+                            {item.priority}
+                          </span>
+                        </td>
+                        <td className="py-4 text-xs text-slate-500">{item.opened}</td>
+                        <td className="py-4">
+                          <div className={`flex items-center gap-1 text-xs font-medium ${item.isOverdue ? 'text-red-600' : 'text-slate-600'}`}>
+                            {item.isOverdue ? <Clock size={14} /> : null}
+                            {item.dueDate || 'N/A'}
+                          </div>
+                        </td>
+                        <td className="py-4 text-xs text-slate-500">{item.updated}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="mt-6">
+                <Pagination meta={meta} onPageChange={goToPage} />
+              </div>
+            </div>
+          </>
+        )}
 
-                        <div className="overflow-x-auto">
-                            <table className="staff-cases__table table-fixed">
-                                <colgroup>
-                                    <col style={{ width: isAssignedTab ? '32%' : '47%' }} />
-                                    {columns.slice(1).map(column => <col key={column} />)}
-                                </colgroup>
-                                <thead>
-                                    <tr>{columns.map(column => <th key={column} scope="col" className="uppercase">{column}</th>)}</tr>
-                                </thead>
-                                <tbody>
-                                    {!error && (loading || !cases.length) && (
-                                        <tr><td colSpan={columns.length} className="text-muted">
-                                            {loading ? 'Loading cases…' : hasFilters || isAssignedTab ? 'No cases match your search.' : 'No cases yet.'}
-                                        </td></tr>
-                                    )}
-                                    {!loading && cases.slice(0, isAssignedTab ? cases.length : 3).map(item => (
-                                        <tr key={item.id}>
-                                            <td>
-                                                <button type="button" className="text-left" onClick={() => handleOpenWorkspace(item)}>
-                                                    <span className="block text-xs font-bold text-primary">{item.reference || item.id}</span>
-                                                    <span className="mt-1 block break-words font-semibold">{item.subject}</span>
-                                                </button>
-                                            </td>
-                                            <td className="text-[13px] text-muted">{item.type}</td>
-                                            <td><Badge>{item.status}</Badge></td>
-                                            {isAssignedTab && (
-                                                <>
-                                                    <td><span className={`rounded-lg px-2 py-1 text-xs ${PRIORITY_STYLES[item.priority] || PRIORITY_STYLES.Medium}`}>{item.priority || 'Medium'}</span></td>
-                                                    <td className="text-xs text-muted">{formatShortDate(item.opened)}</td>
-                                                    <td><DueCell item={item} /></td>
-                                                </>
-                                            )}
-                                            <td className="text-xs text-muted">{formatShortDate(item.updated)}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                        {isAssignedTab && <Pagination meta={meta} onPageChange={goToPage} />}
-                    </section>
-                    <Button className="mt-6" onClick={() => handleOpenWorkspace(cases[0])} disabled={loading || cases.length === 0}>
-                        Open assigned case
-                    </Button>
-                </>
-            )}
+        {/* Messages Tab */}
+        {activeTab === 'messages' && (
+          <Messages />
+        )}
 
-            {activeTab === 'messages' && (
-                <section className="staff-cases">
-                    <h2>{config.messagesTitle}</h2>
-                    <p className="font-semibold text-primary">{config.messagesFrom}</p>
-                    <p>{config.messagesText}</p>
-                </section>
-            )}
+        {/* Reports Tab */}
+        {activeTab === 'reports' && (
+          <Reports />
+        )}
 
-            {activeTab === 'reports' && (
-                <section className="staff-cases">
-                    <h2>{config.reportsTitle}</h2>
-                    <p>{config.reportsText}</p>
-                    <Button secondary className="mt-4" disabled>{config.reportsButton}</Button>
-                </section>
-            )}
+        {/* 🚨 Profile Tab - දැන් අපේ අලුත් Profile එක වැඩ කරනවා 🚨 */}
+        {activeTab === 'profile' && (
+          <Profile />
+        )}
 
-            {activeTab === 'profile' && (
-                <section className="staff-cases">
-                    <h2>My profile</h2>
-                    <p><strong>Role:</strong> {config.role}</p>
-                    <p><strong>Faculty:</strong> Faculty of Science, University of Ruhuna</p>
-                </section>
-            )}
-        </StaffLayout>
-    );
+      </main>
+    </div>
+  );
 }
