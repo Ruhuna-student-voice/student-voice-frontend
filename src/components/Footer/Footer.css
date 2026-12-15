@@ -1,0 +1,7 @@
+.footer { background: var(--card); border-top: 1px solid var(--border); }
+.footer__inner {
+  max-width: 1200px; margin: 0 auto; padding: 20px 16px;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  font-size: 0.72rem; color: var(--muted);
+}
+.footer__inner p { margin: 0; }
