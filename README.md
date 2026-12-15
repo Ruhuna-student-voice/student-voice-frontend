@@ -1,61 +1,35 @@
-[Run the integrated Student Voice app locally](https://github.com/Ruhuna-student-voice/student-voice-backend/blob/integration/student-voice/LOCAL.md)
+# Student Voice
 
-# Student Voice — Student Grievance and Complaint Management System
+Student complaint and grievance management for the Faculty of Science, University of Ruhuna.
 
-Frontend of the Student Voice project for the Faculty of Science, University of Ruhuna.
+This repository includes the React frontend, Laravel API, database migrations, SQLite schema and tests. A single checkout runs the complete local app.
 
-A React-based university complaint management system that includes student verification, complaint submission, case tracking, and staff dashboards.
+## Local setup
 
-## Run on Windows / VS Code
-
-1. Install Node.js 20.19+ or 22.12+.
-2. Open the `student-voice-frontend` folder in VS Code.
-3. Open Terminal → New Terminal.
-4. Install dependencies and start Vite.
+Use a POSIX shell with Node.js 22.12+ or 24, npm, PHP 8.2+ with SQLite, DOM, mbstring and fileinfo, and Composer 2. From the repository root run
 
 ```sh
-npm ci
-npm run dev
+npm run setup:local
+npm run start:local
 ```
 
-Open the localhost URL printed in the terminal.
+Open http://127.0.0.1:3000 on the same computer. Use fictional data. The setup generates four staff logins and a test student. Emails go to a local log. See the [local testing guide](backend/LOCAL.md) for sign-in details, verification codes and case workflows.
 
-## Available Features
+## Project layout
 
-- Student welcome page
-- Student details verification
-- Email verification
-- Student complaint submission
-- Student case tracking
-- Case progress
-- Deputy Proctor Dashboard
-- Dean Dashboard
-- Chairperson Dashboard
-- Deputy Counselling Dashboard
-- Investigation Workspace
+| Location | Purpose |
+| --- | --- |
+| `src/` and `public/` | React frontend and static assets |
+| `backend/` | Laravel API, private file storage, tests and local server |
+| `backend/database/migrations/` | Database schema used by the running app |
+| [database/](database/README.md) | SQLite snapshot and legacy import tools |
 
-## Main Project Structure
-
-- `src/App.jsx` — Main application routing and page integration.
-- `src/components/` — Reusable UI components and layouts.
-- `src/pages/` — Application pages and dashboards.
-- `src/data.js` — Staff role labels.
-- `src/api.js` — API integration.
-- `src/index.css` — Global styles and theme.
-- `public/` — Static assets such as logos and icons.
-
-## Backend and local deployment
-
-Use the [local installation guide](https://github.com/Ruhuna-student-voice/student-voice-backend/blob/integration/student-voice/LOCAL.md) for the complete app. The Laravel backend provides authentication, case management, email verification, reports and messaging. Vite uses http://127.0.0.1:8000/api during development unless you set VITE_API_URL.
-
-## GitHub Actions
-
-Frontend checks run on pushes and pull requests to main and can also be started manually. The workflow uses Node.js 24 and verifies the local Laravel build without publishing a site.
+## Checks
 
 ```sh
-npm ci --no-audit --no-fund
 npm run lint
-VITE_API_URL=/api npm run build -- --base=/build/
+npm run build
+npm run test:backend
 ```
 
-Laravel serves the generated files under /build/ and handles API requests under /api.
+GitHub Actions verifies the combined local setup, frontend build, backend tests and SQLite schema on pushes and pull requests to main. It does not publish a site.

@@ -1,4 +1,4 @@
-name: Frontend checks
+name: Student Voice checks
 
 on:
   push:
@@ -12,9 +12,9 @@ permissions:
 
 jobs:
   verify:
-    name: Lint and build
+    name: Lint, build and test Student Voice
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -23,11 +23,21 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Install locked dependencies
-        run: npm ci --no-audit --no-fund
-      - name: Lint
-        run: npm run lint
-      - name: Build for local Laravel deployment
-        env:
-          VITE_API_URL: /api
-        run: npm run build -- --base=/build/
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite, sqlite3, mbstring, dom, fileinfo
+          tools: composer:v2
+          coverage: none
+      - name: Install dependencies, migrate SQLite, lint and build the UI
+        run: npm run setup:local
+      - name: Test Laravel API and access controls
+        run: npm run test:backend
+      - name: Check the SQLite snapshot against the migrated database
+        run: python3 database/check_schema.py
+      - name: Check the local app and protected API
+        run: |
+          npm run start:local > "$RUNNER_TEMP/student-voice.log" 2>&1 &
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000/up
+          curl -fsS http://127.0.0.1:3000/track | grep -q '/build/assets/'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Accept: application/json' http://127.0.0.1:3000/api/officer/complaints)" = 401

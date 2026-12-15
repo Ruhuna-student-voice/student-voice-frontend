@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "setup:local": "sh backend/scripts/local-setup.sh",
+    "start:local": "sh backend/scripts/serve-local.sh",
+    "test:backend": "cd backend && php artisan test",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "lint": "eslint .",

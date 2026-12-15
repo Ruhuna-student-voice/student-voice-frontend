@@ -1,5 +1,5 @@
 
-@import "tailwindcss";
+@import "tailwindcss" source("./");
 
 @theme {
   --color-canvas: #faf7fb;
