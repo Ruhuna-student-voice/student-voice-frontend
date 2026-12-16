@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { 
   LayoutDashboard, FileText, MessageSquare, BarChart3, 
-  Bell, LogOut, Clock, User, TrendingUp 
+  Bell, LogOut, Clock, User, TrendingUp, AlertTriangle 
 } from 'lucide-react';
 import useCaseList from '../hooks/useCaseList';
 import CaseFilters, { Pagination } from './CaseFilters';
-import Messages from '../pages/Messages'; 
+import Messages from '../pages/Messages';
 import Reports from '../pages/Reports';
 import Profile from '../pages/Profile';
 import Analytics from '../pages/Analytics';
@@ -15,6 +15,35 @@ const PRIORITY_STYLES = {
   Medium: 'bg-yellow-100 text-yellow-800',
   Low: 'bg-green-100 text-green-700',
 };
+
+const STAGE_STYLES = {
+  on_track: 'bg-green-100 text-green-700',
+  reminder: 'bg-amber-100 text-amber-700',
+  warning: 'bg-orange-100 text-orange-700',
+  due_today: 'bg-orange-100 text-orange-800',
+  overdue: 'bg-red-100 text-red-700',
+  closed: 'bg-slate-100 text-slate-500',
+};
+
+const STAGE_LABELS = {
+  on_track: 'On Track',
+  reminder: 'Day 7 Reminder',
+  warning: 'Day 10 Warning',
+  due_today: 'Due Today',
+  overdue: 'Overdue',
+  closed: 'Closed',
+};
+
+function formatCountdown(countdown) {
+  if (!countdown) return '';
+  const totalHours = countdown.hours || 0;
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  const minutes = countdown.minutes || 0;
+  if (days > 0) return `${days}d ${hours}h left`;
+  if (hours > 0) return `${hours}h ${minutes}m left`;
+  return `${minutes}m left`;
+}
 
 export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
   const [activeTab, setActiveTab] = useState('overview');
@@ -131,44 +160,63 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
                       <th className="py-3">Status</th>
                       <th className="py-3">Priority</th>
                       <th className="py-3">Opened</th>
-                      <th className="py-3">Due</th>
+                      <th className="py-3">SLA / Due</th>
                       <th className="py-3 rounded-tr-lg">Updated</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-50 text-sm">
                     {loading && <tr><td colSpan="7" className="text-center py-8 text-slate-500">Loading cases...</td></tr>}
                     {!loading && cases.length === 0 && <tr><td colSpan="7" className="text-center py-8 text-slate-500">No cases found.</td></tr>}
-                    {!loading && cases.map((item) => (
-                      <tr 
-                        key={item.id} 
-                        onClick={() => handleOpenWorkspace(item)}
-                        className={`cursor-pointer transition-colors ${item.isOverdue ? 'bg-red-50 hover:bg-red-100' : 'hover:bg-slate-50'}`}
-                      >
-                        <td className="py-4 pl-4">
-                          <p className="text-xs font-bold text-slate-500 mb-0.5">{item.reference}</p>
-                          <p className="text-[#0F172A] font-medium">{item.subject}</p>
-                        </td>
-                        <td className="py-4 text-slate-500">{item.type}</td>
-                        <td className="py-4">
-                          <span className="px-2 py-1 bg-[#F3E8FF] text-[#6B21A8] rounded-md text-xs font-medium">
-                            {item.status}
-                          </span>
-                        </td>
-                        <td className="py-4">
-                          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${PRIORITY_STYLES[item.priority] || PRIORITY_STYLES.Medium}`}>
-                            {item.priority}
-                          </span>
-                        </td>
-                        <td className="py-4 text-xs text-slate-500">{item.opened}</td>
-                        <td className="py-4">
-                          <div className={`flex items-center gap-1 text-xs font-medium ${item.isOverdue ? 'text-red-600' : 'text-slate-600'}`}>
-                            {item.isOverdue ? <Clock size={14} /> : null}
-                            {item.dueDate || 'N/A'}
-                          </div>
-                        </td>
-                        <td className="py-4 text-xs text-slate-500">{item.updated}</td>
-                      </tr>
-                    ))}
+                    {!loading && cases.map((item) => {
+                      const stage = item.slaStage || (item.isOverdue ? 'overdue' : 'on_track');
+                      return (
+                        <tr 
+                          key={item.id} 
+                          onClick={() => handleOpenWorkspace(item)}
+                          className={`cursor-pointer transition-colors ${item.isOverdue ? 'bg-red-50 hover:bg-red-100' : 'hover:bg-slate-50'}`}
+                        >
+                          <td className="py-4 pl-4">
+                            <p className="text-xs font-bold text-slate-500 mb-0.5">{item.reference}</p>
+                            <p className="text-[#0F172A] font-medium">{item.subject}</p>
+                            {item.category && (
+                              <span className="text-[10px] text-slate-400">{item.category}</span>
+                            )}
+                          </td>
+                          <td className="py-4 text-slate-500">{item.type}</td>
+                          <td className="py-4">
+                            <span className="px-2 py-1 bg-[#F3E8FF] text-[#6B21A8] rounded-md text-xs font-medium">
+                              {item.status}
+                            </span>
+                          </td>
+                          <td className="py-4">
+                            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${PRIORITY_STYLES[item.priority] || PRIORITY_STYLES.Medium}`}>
+                              {item.priority}
+                            </span>
+                          </td>
+                          <td className="py-4 text-xs text-slate-500">{item.opened}</td>
+                          <td className="py-4">
+                            {item.countdown ? (
+                              <>
+                                <p className={`flex items-center gap-1 text-xs font-semibold ${item.isOverdue ? 'text-red-600' : 'text-slate-700'}`}>
+                                  <Clock size={14} />
+                                  {item.isOverdue ? `Overdue ${Math.abs(item.daysLeft)}d` : formatCountdown(item.countdown)}
+                                </p>
+                                <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${STAGE_STYLES[stage] || STAGE_STYLES.on_track}`}>
+                                  {STAGE_LABELS[stage] || 'On Track'}
+                                </span>
+                                <p className="text-[10px] text-slate-400 mt-0.5">Due {item.dueDate} ({item.slaDays}d SLA)</p>
+                              </>
+                            ) : (
+                              <div className={`flex items-center gap-1 text-xs font-medium ${item.isOverdue ? 'text-red-600' : 'text-slate-600'}`}>
+                                {item.isOverdue ? <AlertTriangle size={14} /> : null}
+                                {item.isOverdue ? `Overdue ${Math.abs(item.daysLeft)}d` : item.dueDate || 'N/A'}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-4 text-xs text-slate-500">{item.updated}</td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

@@ -2,10 +2,33 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { 
   ArrowLeft, AlertTriangle, FileText, Send, Clock, ShieldCheck, 
-  X, Lock, Trash2, Sparkles, ListChecks, Lightbulb 
+  X, Lock, Trash2, Sparkles, ListChecks, Lightbulb, Timer 
 } from 'lucide-react';
 
 const API_URL = 'http://127.0.0.1:8000/api/officer';
+
+const CATEGORIES = [
+  'Academic', 'Exam', 'Hostel', 'IT', 'Canteen', 
+  'Library', 'Disciplinary', 'Facilities', 'Administrative'
+];
+
+const STAGE_STYLES = {
+  on_track: 'bg-green-100 text-green-700',
+  reminder: 'bg-amber-100 text-amber-700',
+  warning: 'bg-orange-100 text-orange-700',
+  due_today: 'bg-orange-100 text-orange-800',
+  overdue: 'bg-red-100 text-red-700',
+  closed: 'bg-slate-100 text-slate-500',
+};
+
+const STAGE_LABELS = {
+  on_track: 'On Track',
+  reminder: 'Day 7 Reminder',
+  warning: 'Day 10 Warning',
+  due_today: 'Due Today',
+  overdue: 'Overdue',
+  closed: 'Closed',
+};
 
 export default function InvestigationWorkspace({ caseData, onBack }) {
   const [activeTab, setActiveTab] = useState('notes');
@@ -14,33 +37,53 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
   
   const [priority, setPriority] = useState(caseData?.priority || 'Medium');
   const [status, setStatus] = useState(caseData?.status || 'Under investigation');
+  const [category, setCategory] = useState(caseData?.category || '');
   const [newNote, setNewNote] = useState('');
   const [studentUpdate, setStudentUpdate] = useState('');
   
   const [isEscalateOpen, setIsEscalateOpen] = useState(false);
   const [escalateReason, setEscalateReason] = useState('');
 
-  // AI States
   const [aiInsights, setAiInsights] = useState(null);
   const [similarCases, setSimilarCases] = useState([]);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState('');
 
-  useEffect(() => {
+  // Live countdown (client-side ticking)
+  const [liveSeconds, setLiveSeconds] = useState(null);
+
+  const fetchDetails = () => {
     if (!caseData?.id) return;
-    setLoading(true);
-    axios.get(`${API_URL}/complaints/${caseData.id}`)
+    return axios.get(`${API_URL}/complaints/${caseData.id}`)
       .then(res => {
         setDetails(res.data);
         setPriority(res.data.priority);
         setStatus(res.data.status);
-        setLoading(false);
-      })
-      .catch(err => {
-        console.error("Error fetching details", err);
-        setLoading(false);
+        setCategory(res.data.category || '');
+        if (res.data.countdown?.seconds_left != null) {
+          setLiveSeconds(res.data.countdown.seconds_left);
+        } else {
+          setLiveSeconds(null);
+        }
       });
+  };
+
+  useEffect(() => {
+    if (!caseData?.id) return;
+    setLoading(true);
+    fetchDetails()
+      .catch(err => console.error("Error fetching details", err))
+      .finally(() => setLoading(false));
   }, [caseData]);
+
+  // Tick countdown every second
+  useEffect(() => {
+    if (liveSeconds === null || liveSeconds <= 0) return;
+    const t = setInterval(() => {
+      setLiveSeconds(prev => (prev !== null && prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(t);
+  }, [liveSeconds === null]);
 
   // AI Insights Fetch
   useEffect(() => {
@@ -63,10 +106,21 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
       })
       .catch(err => {
         console.error('AI error', err);
-        setAiError('AI service is not reachable. Please make sure the Python AI service is running.');
+        setAiError('AI service is not reachable.');
       })
       .finally(() => setAiLoading(false));
   }, [caseData]);
+
+  const formatLiveCountdown = (sec) => {
+    if (sec === null || sec <= 0) return '0m';
+    const totalHours = Math.floor(sec / 3600);
+    const days = Math.floor(totalHours / 24);
+    const hours = totalHours % 24;
+    const minutes = Math.floor((sec % 3600) / 60);
+    if (days > 0) return `${days}d ${hours}h ${minutes}m`;
+    if (hours > 0) return `${hours}h ${minutes}m`;
+    return `${minutes}m`;
+  };
 
   const handleDeleteNote = (noteId) => {
     if (window.confirm("Are you sure you want to delete this internal note?")) {
@@ -102,12 +156,28 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
       .catch(err => console.error(err));
   };
 
+  const handleCategoryChange = (e) => {
+    const newCategory = e.target.value;
+    setCategory(newCategory);
+    axios.put(`${API_URL}/complaints/${caseData.id}/category`, { category: newCategory || null })
+      .then(() => fetchDetails())
+      .catch(err => console.error(err));
+  };
+
+  const applyAICategory = (newCategory) => {
+    if (!newCategory) return;
+    setCategory(newCategory);
+    axios.put(`${API_URL}/complaints/${caseData.id}/category`, { category: newCategory })
+      .then(() => fetchDetails())
+      .catch(err => console.error(err));
+  };
+
   const handleSaveNote = () => {
     if (!newNote.trim()) return;
     axios.post(`${API_URL}/complaints/${caseData.id}/notes`, { note: newNote })
       .then(() => {
         setNewNote('');
-        axios.get(`${API_URL}/complaints/${caseData.id}`).then(res => setDetails(res.data));
+        fetchDetails();
       })
       .catch(err => console.error(err));
   };
@@ -119,7 +189,7 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
       student_message: studentUpdate 
     }).then(() => {
       setStudentUpdate('');
-      axios.get(`${API_URL}/complaints/${caseData.id}`).then(res => setDetails(res.data));
+      fetchDetails();
     }).catch(err => console.error(err));
   };
 
@@ -135,12 +205,16 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
       setIsEscalateOpen(false);
       setStatus('Escalated');
       alert("Case escalated to Dean successfully.");
-      axios.get(`${API_URL}/complaints/${caseData.id}`).then(res => setDetails(res.data));
+      fetchDetails();
     }).catch(err => console.error(err));
   };
 
   if (!caseData) return <div className="p-8 text-center text-slate-500">Please select a case from the dashboard.</div>;
-  if (loading) return <div className="p-8 text-center text-slate-500">Loading case details...</div>;
+  if (loading || !details) return <div className="p-8 text-center text-slate-500">Loading case details...</div>;
+
+  const slaStage = details.sla_stage || 'on_track';
+  const slaDays = details.sla_days || 14;
+  const isOverdue = !!details.is_overdue;
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] p-8">
@@ -160,11 +234,25 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
               <span className="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded-full font-semibold">
                 {status}
               </span>
+              <span className={`px-2 py-1 text-xs rounded-full font-semibold ${STAGE_STYLES[slaStage] || STAGE_STYLES.on_track}`}>
+                {STAGE_LABELS[slaStage] || 'On Track'}
+              </span>
             </h1>
           </div>
         </div>
         
         <div className="flex items-center gap-3">
+          <select 
+            value={category} 
+            onChange={handleCategoryChange} 
+            className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-[#6B21A8]"
+          >
+            <option value="">Category: None</option>
+            {CATEGORIES.map(cat => (
+              <option key={cat} value={cat}>{cat}</option>
+            ))}
+          </select>
+
           <select value={priority} onChange={handlePriorityChange} className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-[#6B21A8]">
             <option value="High">Priority: High</option>
             <option value="Medium">Priority: Medium</option>
@@ -184,11 +272,41 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
       </div>
 
       {/* Main Content Split Layout */}
-      <div className="flex gap-6 h-[calc(100vh-140px)]">
+      <div className="flex gap-6 h-[calc(100vh-160px)]">
         
         {/* Left Panel - Case Details */}
         <div className="w-[40%] space-y-6 overflow-y-auto pb-6">
           
+          {/* SLA Countdown Card */}
+          <div className={`rounded-2xl p-5 shadow-sm border ${isOverdue ? 'bg-red-50 border-red-200' : 'bg-white border-slate-100'}`}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className={`p-2 rounded-lg ${isOverdue ? 'bg-red-100 text-red-600' : 'bg-purple-50 text-[#6B21A8]'}`}>
+                  <Timer size={20} />
+                </div>
+                <div>
+                  <p className="text-xs text-slate-500 uppercase tracking-wider">SLA Countdown ({slaDays} days)</p>
+                  {isOverdue ? (
+                    <p className="text-lg font-bold text-red-700">
+                      Overdue by {Math.abs(details.days_left)} days
+                    </p>
+                  ) : (
+                    <p className="text-lg font-bold text-[#0F172A]">
+                      Time Remaining: {formatLiveCountdown(liveSeconds)}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${STAGE_STYLES[slaStage] || STAGE_STYLES.on_track}`}>
+                {STAGE_LABELS[slaStage] || 'On Track'}
+              </span>
+            </div>
+            <div className="mt-3 flex justify-between text-xs text-slate-500">
+              <span>Opened: {new Date(details.created_at).toLocaleDateString()}</span>
+              <span>Due: {details.due_date}</span>
+            </div>
+          </div>
+
           {/* Student Details */}
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
             <div className="flex justify-between items-center mb-4">
@@ -198,19 +316,19 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <p className="text-slate-400 text-xs mb-1">Name</p>
-                <p className="font-medium text-slate-800">{details?.student_name}</p>
+                <p className="font-medium text-slate-800">{details.student_name}</p>
               </div>
               <div>
                 <p className="text-slate-400 text-xs mb-1">Reg No</p>
-                <p className="font-medium text-slate-800">{details?.student_index_no}</p>
+                <p className="font-medium text-slate-800">{details.student_index_no}</p>
               </div>
               <div>
                 <p className="text-slate-400 text-xs mb-1">Email</p>
-                <p className="font-medium text-slate-800">{details?.student_email}</p>
+                <p className="font-medium text-slate-800">{details.student_email}</p>
               </div>
               <div>
                 <p className="text-slate-400 text-xs mb-1">Phone Number</p>
-                <p className="font-medium text-slate-800">{details?.student_phone}</p>
+                <p className="font-medium text-slate-800">{details.student_phone}</p>
               </div>
             </div>
           </div>
@@ -222,7 +340,7 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
             <p className="text-sm text-slate-600 leading-relaxed">{caseData.description}</p>
           </div>
 
-          {/* 🚨 AI Insights Card 🚨 */}
+          {/* AI Insights Card */}
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-purple-200">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-bold text-[#0F172A] uppercase tracking-wider flex items-center gap-2">
@@ -240,6 +358,12 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
                     <p className="text-[10px] text-slate-500 uppercase">Suggested Category</p>
                     <p className="text-sm font-bold text-[#6B21A8]">{aiInsights.category}</p>
                     <p className="text-[10px] text-slate-400">{aiInsights.category_confidence}% confidence</p>
+                    <button 
+                      onClick={() => applyAICategory(aiInsights.category)} 
+                      className="mt-1 text-[10px] font-semibold text-[#6B21A8] underline"
+                    >
+                      Apply Category
+                    </button>
                   </div>
                   <div className="bg-purple-50 p-3 rounded-lg">
                     <p className="text-[10px] text-slate-500 uppercase">Suggested Priority</p>
@@ -291,10 +415,10 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
           {/* Evidence Files */}
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
             <h3 className="text-sm font-bold text-[#0F172A] uppercase tracking-wider mb-4 flex items-center gap-2">
-              Evidence Files <span className="bg-slate-100 text-slate-500 text-xs px-2 py-0.5 rounded-md">{details?.files?.length || 0} files</span>
+              Evidence Files <span className="bg-slate-100 text-slate-500 text-xs px-2 py-0.5 rounded-md">{details.files?.length || 0} files</span>
             </h3>
             <div className="grid grid-cols-2 gap-4">
-              {details?.files?.map((file) => (
+              {details.files?.map((file) => (
                 <div key={file.id} className="border border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center bg-slate-50 relative group cursor-pointer hover:border-[#6B21A8] transition-colors">
                   <Lock size={16} className="absolute top-2 right-2 text-slate-400 group-hover:text-[#6B21A8]" />
                   <FileText size={32} className="text-slate-400 mb-2" />
@@ -302,7 +426,7 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
                   <p className="text-[10px] text-slate-500 mt-1">{(file.size / 1024).toFixed(1)} KB</p>
                 </div>
               ))}
-              {(!details?.files || details.files.length === 0) && (
+              {(!details.files || details.files.length === 0) && (
                 <p className="text-sm text-slate-400 col-span-2 text-center py-4">No evidence files uploaded.</p>
               )}
             </div>
@@ -333,7 +457,7 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
                     <Lock size={14} /> Private Staff Discussion — Not visible to student
                   </div>
                   <div className="flex-1 space-y-4 mb-4">
-                    {details?.notes?.map((note) => (
+                    {details.notes?.map((note) => (
                       <div key={note.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100 relative group">
                         <div className="flex justify-between items-start mb-2">
                           <p className="text-xs font-bold text-slate-800">{note.author}</p>
@@ -362,7 +486,7 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
               {activeTab === 'updates' && (
                 <div className="flex flex-col h-full">
                   <div className="flex-1 space-y-4 mb-4">
-                    {details?.history?.filter(h => h.student_message).map((h) => (
+                    {details.history?.filter(h => h.student_message).map((h) => (
                       <div key={h.id} className="bg-blue-50 p-4 rounded-xl border border-blue-100">
                         <div className="flex justify-between items-start mb-2">
                           <p className="text-xs font-bold text-blue-800">Update Sent</p>
@@ -371,7 +495,7 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
                         <p className="text-sm text-blue-900">{h.student_message}</p>
                       </div>
                     ))}
-                    {(!details?.history || details.history.filter(h => h.student_message).length === 0) && (
+                    {(!details.history || details.history.filter(h => h.student_message).length === 0) && (
                       <p className="text-sm text-slate-400 text-center mt-10">No updates sent to the student yet.</p>
                     )}
                   </div>
@@ -386,7 +510,7 @@ export default function InvestigationWorkspace({ caseData, onBack }) {
 
               {activeTab === 'history' && (
                 <div className="space-y-6">
-                  {details?.history?.map((h, i) => (
+                  {details.history?.map((h, i) => (
                     <div key={i} className="flex gap-4">
                       <div className="mt-1 flex flex-col items-center">
                         <div className="w-3 h-3 rounded-full bg-[#6B21A8] ring-4 ring-purple-100"></div>

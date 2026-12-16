@@ -14,6 +14,7 @@ const mapCase = (item) => ({
     reference: item.reference_no,
     subject: item.title,
     type: item.type,
+    category: item.category || null,
     status: item.status,
     priority: item.priority,
     opened: item.created_at ? item.created_at.split('T')[0] : '',
@@ -23,6 +24,10 @@ const mapCase = (item) => ({
     dueDate: item.due_date,
     daysLeft: item.days_left,
     isOverdue: !!item.is_overdue,
+    slaDays: item.sla_days,
+    slaStage: item.sla_stage,
+    daysSinceStart: item.days_since_start,
+    countdown: item.countdown || null,
 });
 
 export default function useCaseList(type, lockedStatus = '') {
