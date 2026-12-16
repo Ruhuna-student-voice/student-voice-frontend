@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { 
   LayoutDashboard, FileText, MessageSquare, BarChart3, 
-  Bell, LogOut, Clock, User
+  Bell, LogOut, Clock, User, TrendingUp 
 } from 'lucide-react';
 import useCaseList from '../hooks/useCaseList';
 import CaseFilters, { Pagination } from './CaseFilters';
 import Messages from '../pages/Messages'; 
 import Reports from '../pages/Reports';
-import Profile from '../pages/Profile'; // 🚨 අලුත් Profile එක import කළා
+import Profile from '../pages/Profile';
+import Analytics from '../pages/Analytics';
 
 const PRIORITY_STYLES = {
   High: 'bg-red-100 text-red-700',
@@ -51,6 +52,9 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
             <button onClick={() => setActiveTab('reports')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'reports' ? 'bg-[#6B21A8] text-white' : 'text-slate-400 hover:bg-slate-800'}`}>
               <BarChart3 size={18} /> Reports
             </button>
+            <button onClick={() => setActiveTab('analytics')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'analytics' ? 'bg-[#6B21A8] text-white' : 'text-slate-400 hover:bg-slate-800'}`}>
+              <TrendingUp size={18} /> Analytics
+            </button>
             <button onClick={() => setActiveTab('profile')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'profile' ? 'bg-[#6B21A8] text-white' : 'text-slate-400 hover:bg-slate-800'}`}>
               <User size={18} /> My Profile
             </button>
@@ -72,17 +76,18 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
 
       {/* Main Content */}
       <main className="flex-1 p-8">
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-2xl font-bold text-[#0F172A]">{config.heading}</h1>
-            <p className="text-sm text-slate-500">Manage and investigate {config.type} cases</p>
+        {activeTab !== 'analytics' && (
+          <div className="flex justify-between items-center mb-8">
+            <div>
+              <h1 className="text-2xl font-bold text-[#0F172A]">{config.heading}</h1>
+              <p className="text-sm text-slate-500">Manage and investigate {config.type} cases</p>
+            </div>
+            <div className="flex items-center gap-4">
+              <button className="p-2 bg-white rounded-full shadow-sm text-slate-600 hover:bg-slate-50 border border-slate-100"><Bell size={20} /></button>
+            </div>
           </div>
-          <div className="flex items-center gap-4">
-            <button className="p-2 bg-white rounded-full shadow-sm text-slate-600 hover:bg-slate-50 border border-slate-100"><Bell size={20} /></button>
-          </div>
-        </div>
+        )}
 
-        {/* Overview & Assigned Tab */}
         {(activeTab === 'overview' || activeTab === 'assigned') && (
           <>
             <div className="grid grid-cols-4 gap-6 mb-8">
@@ -174,21 +179,10 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
           </>
         )}
 
-        {/* Messages Tab */}
-        {activeTab === 'messages' && (
-          <Messages />
-        )}
-
-        {/* Reports Tab */}
-        {activeTab === 'reports' && (
-          <Reports />
-        )}
-
-        {/* 🚨 Profile Tab - දැන් අපේ අලුත් Profile එක වැඩ කරනවා 🚨 */}
-        {activeTab === 'profile' && (
-          <Profile />
-        )}
-
+        {activeTab === 'messages' && <Messages />}
+        {activeTab === 'reports' && <Reports />}
+        {activeTab === 'analytics' && <Analytics />}
+        {activeTab === 'profile' && <Profile />}
       </main>
     </div>
   );
