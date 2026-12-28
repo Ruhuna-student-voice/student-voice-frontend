@@ -52,6 +52,8 @@ return [
     |
     */
 
+    'tracking_page_url' => env('TRACKING_PAGE_URL'),
+
     'url' => env('APP_URL', 'http://localhost'),
 
     /*

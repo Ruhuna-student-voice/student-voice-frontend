@@ -33,3 +33,17 @@ The test mailbox is `backend/storage/logs/laravel.log`. It contains sensitive ma
 Run `npm run test:backend` for the in-memory SQLite suite. It includes OTP expiry, tracking isolation, private evidence, status changes, reports, messaging, profile edits and role restrictions. Run `npm run lint` and `npm run build` at the repository root.
 
 For local use only. Real delivery requires a configured mail transport, verified sender and committee addresses. The local scripts intentionally use log mail, fictional accounts and the PHP development server.
+
+## Receipt tracking links
+
+Set APP_URL to the public HTTPS origin serving the web app. For a separate
+frontend set TRACKING_PAGE_URL to its full tracking page URL, for example
+`https://students.example.edu/track` or `https://example.edu/voice/#/track`
+for a hash router. Use a fixed trusted URL without query parameters. Refresh
+Laravel's configuration cache after changes. A phone cannot reach a developer's
+loopback address. Use a reachable test frontend when testing with a phone.
+
+QR codes are generated locally with PHP XMLWriter. The link places only the
+case reference in the URL fragment. Scanning should prefill the reference
+without sending an email or showing the case. Test both submission types with
+fictional data and confirm that email verification is still required.

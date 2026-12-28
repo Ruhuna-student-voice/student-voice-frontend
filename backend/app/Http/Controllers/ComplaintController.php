@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Committee;
 use App\Models\Student;
+use App\Support\ReceiptTracking;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -90,7 +91,16 @@ class ComplaintController extends Controller
         try {
             // make the PDF receipt for the student
             $complaint->load('files');
+            $trackingUrl = ReceiptTracking::url($complaint->reference);
+            try {
+                $trackingQr = ReceiptTracking::qr($trackingUrl);
+            } catch (\Throwable $error) {
+                report($error);
+                $trackingQr = null; // Preserve the receipt and clickable link.
+            }
             $pdf = Pdf::loadView('pdf.complaint-receipt', [
+                'trackingUrl' => $trackingUrl,
+                'trackingQr' => $trackingQr,
                 'complaint' => $complaint,
                 'student' => $student,
                 'committee' => $committee,

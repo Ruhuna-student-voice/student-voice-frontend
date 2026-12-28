@@ -16,6 +16,23 @@
     <h1>{{ ucfirst($complaint->type) }} Submission Receipt</h1>
     <div class="ref">Reference: <strong>{{ $complaint->reference }}</strong></div>
 
+    <table style="page-break-inside: avoid">
+        <tr>
+            @if ($trackingQr)
+                <td style="width: 32mm; padding: 4px; text-align: center">
+                    <img src="{{ $trackingQr }}" alt="Track your case" width="120" height="120">
+                </td>
+            @endif
+            <td style="vertical-align: middle; background: #f1f6fa; padding: 14px">
+                <strong style="font-size: 16px; color: #123d60">Track your case</strong><br>
+                @if ($trackingQr) Scan the QR code or @endif
+                <a href="{{ $trackingUrl }}">Open the tracking page</a>.<br>
+                Enter your verified email and request a one-time access code.
+                Keep this receipt private.
+            </td>
+        </tr>
+    </table>
+
     <table>
         <tr><th>Student</th><td>{{ $student->full_name }} ({{ $student->reg_no }})</td></tr>
         <tr><th>Type</th><td>{{ ucfirst($complaint->type) }}</td></tr>

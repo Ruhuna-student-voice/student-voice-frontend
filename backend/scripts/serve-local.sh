@@ -6,6 +6,7 @@ test -f public/build/index.html && test -f database/student-voice-local.sqlite |
     echo 'Run scripts/local-setup.sh first.' >&2
     exit 1
 }
+export APP_URL="http://127.0.0.1:${PORT:-3000}"
 export APP_ENV=local APP_DEBUG=false DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/student-voice-local.sqlite"
 export MAIL_MAILER=log LOG_CHANNEL=single CACHE_STORE=database SESSION_DRIVER=file
 cd public

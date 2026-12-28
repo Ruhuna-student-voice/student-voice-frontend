@@ -1,10 +1,14 @@
 import { track } from '../tracking'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 export default function TrackCase() {
   const navigate = useNavigate()
-  const [reference, setReference] = useState('')
+  const { hash, search } = useLocation()
+  const [reference, setReference] = useState(() => {
+    const value = new URLSearchParams(hash.slice(1) || search).get('reference') ?? ''
+    return /^FOS-[CG]-[0-9]{4}-[0-9]{4,20}$/.test(value) ? value : ''
+  })
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [codeSent, setCodeSent] = useState(false)
