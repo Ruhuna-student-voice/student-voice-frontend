@@ -1,0 +1,56 @@
+/* Load Tailwind (this one line gives us all the utility classes) */
+@import "tailwindcss";
+
+/* Our design colors and fonts. Tailwind makes classes from them */
+/* Example: --color-brand becomes bg-brand, text-brand, border-brand */
+@theme {
+  --color-primary: #420093;     /* dark purple */
+  --color-brand: #7c22ce;       /* bright purple for buttons */
+  --color-secondary: #505e80;   /* grey-blue */
+  --color-tertiary: #552400;    /* brown */
+  --color-surface: #f4f6fa;     /* page background */
+  --color-success: #188040;     /* green */
+  --color-error: #b91c1c;       /* red */
+  --color-navy: #0f172a;        /* dark text color */
+  --color-outline: #cdc4d6;     /* light border color */
+  --font-sans: 'Inter', sans-serif;            /* main font */
+  --font-mono: 'Source Code Pro', monospace;   /* code font */
+}
+
+/* Base styles: apply to plain HTML tags */
+@layer base {
+  body {
+    @apply bg-surface text-navy font-sans;   /* page background, text color, font */
+  }
+}
+
+/* Reusable classes, so older pages keep working */
+@layer components {
+  /* Main purple button */
+  .btn-primary {
+    @apply bg-brand text-white px-6 py-3 rounded-xl font-semibold cursor-pointer
+           hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition;
+  }
+  /* White button with border */
+  .btn-secondary {
+    @apply bg-white text-navy border border-outline px-6 py-3 rounded-xl font-semibold
+           cursor-pointer hover:bg-surface transition;
+  }
+  /* White form box */
+  .card {
+    @apply bg-white rounded-2xl p-8 shadow-lg max-w-3xl mx-auto my-16;
+  }
+  /* Text inputs, selects, textareas */
+  .input {
+    @apply w-full px-3.5 py-3 rounded-xl border border-outline bg-white
+           focus:outline-none focus:border-brand;
+  }
+  /* Red border when there is an error */
+  .input.error {
+    @apply border-error;
+  }
+  /* Small red error message */
+  .error-text {
+    @apply text-error text-[13px] mt-1;
+  }
+}
