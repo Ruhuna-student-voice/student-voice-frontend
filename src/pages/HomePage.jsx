@@ -70,7 +70,7 @@ export default function HomePage() {
                 Student Voice: Together for a Stronger University
               </h1>
               <p className="mb-7 max-w-[480px] text-sm leading-7 text-slate-300">
-                Submit academic or campus grievances confidentially, verify your enrollment
+                Submit academic or university grievances confidentially, verify your enrollment
                 in seconds, and monitor every review milestone in real time.
               </p>
 
