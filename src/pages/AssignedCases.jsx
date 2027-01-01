@@ -65,6 +65,7 @@ function CaseList({ dean, base }) {
     );
 }
 
+import {Insight} from '../Assist'
 function CaseDetail({ dean, base, caseId }) {
     const [detail, setDetail] = useState(null);
     const [loadError, setLoadError] = useState('');
@@ -117,7 +118,7 @@ function CaseDetail({ dean, base, caseId }) {
                     <h2 className="mt-1 text-xl font-bold">{detail.subject}</h2>
                 </div>
                 <Badge>{detail.status}</Badge>
-                <p className="whitespace-pre-wrap">{detail.description}</p>
+                <Insight id={caseId}/><p className="whitespace-pre-wrap">{detail.description}</p>
                 {detail.last_return_destination &&
                     <p className="text-sm text-muted">Last returned to {detail.last_return_destination}.</p>}
                 {confirmation && <p role="status" className="rounded-lg bg-soft p-3">{confirmation}</p>}

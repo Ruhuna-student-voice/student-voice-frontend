@@ -6,6 +6,7 @@ use App\Models\OfficerComplaint;
 use App\Models\StatusHistory;
 use App\Models\Student;
 use App\Services\VerificationCodes;
+use App\Services\Voice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -84,10 +85,11 @@ class TrackingController extends Controller
     public function respond(Request $request, string $reference)
     {
         $data = $request->validate([
+            'ratings' => 'sometimes|array|size:3', 'ratings.*' => 'integer|min:1|max:5',
             'action' => 'required|in:reply,feedback,reopening',
             'text' => 'required_without:files|nullable|string|max:2000',
             'files' => 'prohibited_unless:action,reply|array|max:5',
-            'files.*' => ComplaintController::FILE_RULES,
+            'files.*' => [...ComplaintController::FILE_RULES, 'max:'.(1024 * Voice::settings()['upload'])],
         ]);
         DB::transaction(function () use ($request, $reference, $data) {
             $case = $this->authorizedCase($request, $reference, true);
@@ -95,6 +97,9 @@ class TrackingController extends Controller
             $old = $case->status;
             if ($action !== 'reply') {
                 abort_unless(in_array($old, ['Resolved', 'Closed', 'Rejected']), 409, 'This case has no final decision yet.');
+            }
+            if ($action === 'feedback' && isset($data['ratings'])) {
+                $case->update(['ratings' => json_encode(array_values($data['ratings']))]);
             }
             if ($action === 'reopening') {
                 $case->update(['status' => 'Reopened']);

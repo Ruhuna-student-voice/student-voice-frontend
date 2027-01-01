@@ -39,7 +39,8 @@ function CaseView({ reference }) {
     const form = event.currentTarget
     const payload = new FormData()
     payload.append('action', kind)
-    payload.append('text', kind === 'reply' ? draft : actionText)
+    if(kind==='feedback')new FormData(form).getAll('rating').forEach(x=>payload.append('ratings[]',x))
+    payload.append('text', kind === 'reply' ? draft : (kind==='feedback'&&!actionText?'Rating submitted':actionText))
     if (kind === 'reply') files.forEach(file => payload.append('files[]', file))
     setBusy(true)
     setError('')
@@ -160,7 +161,7 @@ function CaseView({ reference }) {
           <form
             className="mt-5"
             onSubmit={event => send(event, action)}
-          >
+          >{action==='feedback'&&<div className="vx">{['Response time','Communication','Resolution quality'].map(x=><label key={x}>{x}<select name="rating" required defaultValue=""><option value="">Rate</option>{[5,4,3,2,1].map(n=><option key={n} value={n}>{'★'.repeat(n)}</option>)}</select></label>)}</div>}
             <label className="field">
               <span className="field__label">
                 {action === 'feedback' ? 'Your feedback' : 'Reason for reopening'}
@@ -170,7 +171,7 @@ function CaseView({ reference }) {
                 value={actionText}
                 onChange={(event) => setActionText(event.target.value)}
                 placeholder={action === 'feedback' ? 'Share your experience...' : 'Explain why this case should be reopened...'}
-                required
+                required={action!=='feedback'}
               />
             </label>
             <div className="actions">

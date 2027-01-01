@@ -44,6 +44,7 @@ Route::prefix('tracking')->controller(TrackingController::class)->group(function
 // ---------- Fallback ----------
 // if someone opens an api url in the browser (a GET request),
 // show a simple "Not found" instead of a long error page
+require __DIR__.'/voice.php';
 Route::fallback(function () {
     return response()->json(['message' => 'Not found.'], 404);
 });

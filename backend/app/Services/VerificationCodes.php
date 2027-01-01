@@ -17,11 +17,11 @@ class VerificationCodes
             $student->otps()->where('purpose', $purpose)->delete();
             $student->otps()->create([
                 'purpose' => $purpose, 'code_hash' => Hash::make($code),
-                'expires_at' => now()->addMinutes(10),
+                'expires_at' => now()->addMinutes((int)Voice::settings()['otp']),
             ]);
         });
         $action = $purpose === 'submit' ? 'submit a case' : 'track a case';
-        Mail::raw("Your Student Voice verification code is {$code}. Use it to {$action} within 10 minutes. Do not share this code.",
+        Mail::raw("Your Student Voice verification code is {$code}. Use it to {$action} before expiry. Do not share this code.",
             fn ($m) => $m->to($student->email)->subject('Student Voice verification code'));
     }
 

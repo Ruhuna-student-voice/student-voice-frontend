@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api, clearStaffSession } from '../api';
 import Header from '../components/Header';
 
-const roleRoutes = {
+const roleRoutes = {'Super Admin':'/workspace/Overview',
   'Deputy Proctor': '/deputy-proctor',
   Dean: '/dean',
   'Deputy Counselling': '/supuni/counselling',
@@ -11,7 +11,7 @@ const roleRoutes = {
 };
 
 export default function StaffLogin() {
-  const navigate = useNavigate();
+  const navigate = useNavigate();const [code,setCode]=useState(null)
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -30,8 +30,9 @@ export default function StaffLogin() {
 
     setBusy(true);
     try {
-      const { token, user } = await api.staffLogin(username.trim(), password);
-      const actualRole = ({ dean: 'Dean', deputy_proctor: 'Deputy Proctor', chairperson: 'Chairperson', dcsc: 'Deputy Counselling' })[user.role];
+      const {token,user,challenge}=await api.staffLogin(username.trim(),password,code);
+if(challenge){setCode('');return}
+      const actualRole = ({super_admin:'Super Admin', dean: 'Dean', deputy_proctor: 'Deputy Proctor', chairperson: 'Chairperson', dcsc: 'Deputy Counselling' })[user.role];
       sessionStorage.setItem('sv_staff_token', token);
       sessionStorage.setItem('sv_staff_role', actualRole);
       sessionStorage.setItem('sv_staff_name', user.name);
@@ -87,7 +88,7 @@ export default function StaffLogin() {
               />
             </label>
 
-            {error && (
+            {code!==null&&<label>Code sent to staff email<input className={inputClass} required pattern="[0-9]{6}" value={code} onChange={e=>setCode(e.target.value)}/></label>}{error && (
               <p role="alert" className="text-xs text-[#a3262f]">
                 {error}
               </p>

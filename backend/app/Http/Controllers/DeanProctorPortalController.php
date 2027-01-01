@@ -48,7 +48,7 @@ class DeanProctorPortalController extends Controller
     private function contacts(User $user): Builder
     {
         return User::query()->whereKeyNot($user->id)
-            ->whereIn('role', RequireDeanProctorRole::ROLES);
+            ->whereIn('role', array_diff(RequireDeanProctorRole::ROLES, ['super_admin']));
     }
 
     private function unreadMessages(User $user): Builder

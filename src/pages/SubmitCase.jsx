@@ -9,7 +9,7 @@ export default function ReviewCase() {
   const type = state?.type ?? "complaint";
   const subject = state?.subject ?? "";
   const description = state?.description ?? "";
-  const files = state?.files ?? [];
+  const [receipt,setReceipt]=useState({});const files = state?.files ?? [];
   const [regNo] = useState(() => sessionStorage.getItem("sv_reg") ?? "");
   const [confirmed, setConfirmed] = useState(false);
   const [reference, setReference] = useState(null);
@@ -35,11 +35,12 @@ export default function ReviewCase() {
       formData.append("subject", subject);
       formData.append("description", description);
 
+      Object.entries(state.meta||{}).forEach(([k,v])=>{if(v)formData.append(k,v)})
       files.forEach((file) => formData.append("files[]", file));
 
       const res = await submitCase(formData);
 
-      setReference(res.reference);
+      setReceipt(res);setReference(res.reference);
 
       sessionStorage.removeItem("sv_token");
       sessionStorage.removeItem("sv_reg");
@@ -52,7 +53,7 @@ export default function ReviewCase() {
   };
 
   return (
-    <StudentFormLayout step={3} title="Review and submit" description="Make sure your information is accurate before sending it.">
+    <StudentFormLayout step={4} title="Review and submit" description="Make sure your information is accurate before sending it.">
 
       <article className="student-card review-form">
 
@@ -68,7 +69,7 @@ export default function ReviewCase() {
           {regNo && <>Student: {regNo} · </>}Contact details verified
         </p>
 
-        <p className="mb-4 text-sm text-ink">{description}</p>
+        <p className="mb-4 text-sm text-ink">{description}</p><p>{Object.values(state.meta||{}).join(" · ")}</p>
 
         {files.length > 0 && (
           <p className="mb-4 text-sm font-semibold text-plum">
@@ -135,7 +136,8 @@ export default function ReviewCase() {
               ✓ Your case has been submitted
             </h3>
             <p className="text-xs text-ink">
-              Reference: {reference} · Save this number to track your case.
+              {receipt.qr&&<img width="150" alt="Tracking QR" src={receipt.qr}/>}
+{receipt.pdf&&<a className="btn btn--primary" download={reference+'.pdf'} href={'data:application/pdf;base64,'+receipt.pdf}>Download PDF</a>} <Link className="btn" to={receipt.track||'/track'}>Track case</Link><br/>Reference: {reference} · Save this number to track your case.
               <br />
               Confirmation and tracking instructions will be sent to your verified email.
             </p>

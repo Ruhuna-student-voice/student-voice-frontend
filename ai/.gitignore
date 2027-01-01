@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.env*
+!.env.example
+*.pem
+*.key
+*.log
+*.sql
+*.csv
+*.jsonl
+/datasets/*
+/models/*
+/knowledge_base/*
+!.gitkeep

@@ -1,0 +1,10 @@
+services:
+  ai:
+    build: .
+    environment:
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
+    ports:
+      - "127.0.0.1:${AI_PORT:-8000}:8000"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true

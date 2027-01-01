@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
+import {Insight} from '../Assist'
+import crest from '../assets/uni-logo.jpeg'
 import axios from '../officer';
 
 
@@ -316,7 +318,7 @@ export default function InvestigationWorkspace({ caseData, onUpdateStatus, onUpd
 
         return (
             <>
-                <div className="mb-8">
+                <img src={crest} width="40" alt="University of Ruhuna"/><Insight id={caseId} choose={setPriority}/><div className="mb-8">
                     <p className="text-[11px] font-bold tracking-wider text-[#4a154b] uppercase mb-2">
                         {roleName}
                     </p>

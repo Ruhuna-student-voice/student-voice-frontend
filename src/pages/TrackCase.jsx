@@ -1,5 +1,6 @@
 import { track } from '../tracking'
-import { useState } from 'react'
+import {voice} from '../voice'
+import { useState,useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 export default function TrackCase() {
@@ -14,6 +15,7 @@ export default function TrackCase() {
   const [recoverMessage, setRecoverMessage] = useState('')
 
   const [busy, setBusy] = useState(false)
+  useEffect(()=>{const token=new URLSearchParams(window.location.hash.slice(1)).get('t');if(token)voice('qr',{token}).then(d=>setReference(d.reference)).catch(()=>setError('Invalid QR. Enter the receipt reference.'))},[])
   const details = { reference: reference.trim().toUpperCase(), email: email.trim() }
   const sendCode = async () => {
     setBusy(true)

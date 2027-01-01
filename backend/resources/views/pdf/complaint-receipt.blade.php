@@ -13,6 +13,8 @@
     </style>
 </head>
 <body>
+    <img src="{{ $qr }}" width="145" height="145">
+    <p>Scan to track your case. Email verification required.</p>
     <h1>{{ ucfirst($complaint->type) }} Submission Receipt</h1>
     <div class="ref">Reference: <strong>{{ $complaint->reference }}</strong></div>
 

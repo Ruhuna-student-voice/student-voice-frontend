@@ -1,3 +1,5 @@
+import {InboxBadge} from '../Assist'
+import crest from '../assets/uni-logo.jpeg'
 import { Link } from 'react-router-dom';
 
 // active: 'overview' (default) | 'messages' | 'reports' | 'profile'
@@ -12,11 +14,11 @@ export default function StaffLayout({ role, children, onUtility, active = 'overv
     return <div className="min-h-screen md:flex">
         <aside className="shrink-0 border border-line bg-white md:min-h-[1000px] md:w-64">
             <img
-                src={`${import.meta.env.BASE_URL}assets/ruhuna-logo.png`}
+                src={crest}
                 alt="University of Ruhuna"
                 width="165"
                 height="165"
-                className="h-[165px] w-[165px] object-cover"
+                className="m-5 h-16 w-auto object-contain"
             />
 
             <div className="px-6 pt-[11px]">
@@ -48,7 +50,7 @@ export default function StaffLayout({ role, children, onUtility, active = 'overv
                     <Link to={`${base}/reports`} className={active === 'reports' ? on : off}>Reports</Link>
 
                     <Link to={`${base}/profile`} className={active === 'profile' ? on : off}>My profile</Link>
-                </nav>
+                <Link to="/workspace/Notifications"><InboxBadge/></Link>{sessionStorage.sv_staff_role==='Dean'&&<Link to="/workspace/Analytics">Analytics</Link>}</nav>
 
                 <div className="my-[18px] text-[13px]">
                     <p className="font-semibold">{role}</p>

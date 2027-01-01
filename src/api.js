@@ -56,9 +56,9 @@ const query = (params = {}) => {
 
 // Existing staff dashboard API
 export const api = {
-    staffLogin: (email, password) => request('/staff/login', {
+    staffLogin: (email, password,code) => request('/staff/login', {
         method: 'POST',
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password,code })
     }),
     staffLogout: () => request('/staff/logout', { method: 'POST' }),
 

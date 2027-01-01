@@ -6,6 +6,7 @@ use App\Mail\StudentUpdateMail;
 use App\Models\OfficerComplaint;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\Voice;
 use Database\Seeders\CommitteeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -16,6 +17,43 @@ use Tests\TestCase;
 class StudentVoiceTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_advanced_routes_and_assignment(): void
+    {
+        $deputy = User::factory()->create(['role' => 'deputy_proctor']);
+        Voice::save('leastBusy', true);
+        $t = $this->student->createToken('submit', ['submit'])->plainTextToken;
+        $this->asUser($t)->postJson('/api/voice/assist', ['text' => 'no water in hostel', 'mode' => 'analyse'])->assertOk()->assertJsonPath('category', 'Hostel')->assertJsonPath('priority', 'High');
+        $a = $this->asUser($t)->postJson('/api/complaints', ['type' => 'complaint', 'category' => 'Hostel', 'subject' => 'Water', 'description' => 'No water in hostel. Water pipes broke yesterday. Please fix this issue.'])->assertCreated();
+        $this->assertStringStartsWith('%PDF', base64_decode($a['pdf']));
+        $this->postJson('/api/voice/qr', ['token' => substr($a['track'], -48)])->assertExactJson(['reference' => $a['reference']]);
+        $case = OfficerComplaint::first();
+        $this->assertEquals($deputy->id, $case->assigned_deputy_proctor_id);
+        $officer = $this->staff('dcsc');
+        $this->asUser($officer)->getJson('/api/voice/insight/'.$case->id)->assertOk()->assertJsonCount(3, 'bullets');
+        $this->asUser($officer)->getJson('/api/voice/admin')->assertForbidden();
+        $this->asUser($officer)->getJson('/api/voice/desk')->assertOk()->assertJsonCount(1, 'cases');
+        $case->update(['due_date' => today()->subDays(2)->toDateString()]);
+        Voice::sweep();
+        Voice::sweep();
+        $this->assertEquals('Escalated', $case->fresh()->status);
+        $this->assertEquals(1, $case->histories()->where('new_status', 'Escalated')->count());
+        $this->asUser($this->staff('dean'))->getJson('/api/voice/analytics?from=2020-01-01&to=2099-01-01')->assertOk()->assertJsonPath('total', 1);
+    }
+
+    public function test_admin_challenge_and_isolation(): void
+    {
+        $u = User::factory()->create(['role' => 'super_admin']);
+        $login = ['email' => $u->email, 'password' => 'password'];
+        $this->postJson('/api/staff/login', $login)->assertJsonPath('challenge', true);
+        $login['code'] = $this->code();
+        $t = $this->postJson('/api/staff/login', $login)->assertOk()->json('token');
+        $this->asUser($t)->getJson('/api/voice/admin')->assertOk();
+        $this->asUser($t)->getJson('/api/voice/desk')->assertForbidden();
+        $this->asUser($t)->getJson('/api/officer/complaints')->assertForbidden();
+        $this->asUser($t)->postJson('/api/voice/settings', ['days' => 9, 'locations' => 'Library', 'categories' => 'Exam'])->assertOk();
+        $this->asUser($t)->postJson('/api/voice/staff', ['email' => 'demo@example.test', 'name' => 'Demo', 'role' => 'dcsc', 'password' => 'test only secret'])->assertOk();
+    }
 
     private Student $student;
 
@@ -102,7 +140,7 @@ class StudentVoiceTest extends TestCase
         ])->assertCreated();
         $this->asUser($track)->getJson($studentRoute)->assertOk()->assertJsonPath('status', 'Resolved')
             ->assertSee('Extended hours')->assertDontSee('Private')->assertDontSee('Confidential');
-        $this->asUser($track)->postJson($studentRoute.'/actions', ['action' => 'feedback', 'text' => 'Thanks'])->assertOk();
+        $this->asUser($track)->postJson($studentRoute.'/actions', ['action' => 'feedback', 'ratings' => [5, 4, 3], 'text' => 'Thanks'])->assertOk();
         $this->asUser($track)->postJson($studentRoute.'/actions', ['action' => 'reopening', 'text' => 'New evidence'])->assertJsonPath('status', 'Reopened');
         $this->asUser($track)->deleteJson($studentRoute)->assertNoContent();
         $this->asUser($track)->getJson($studentRoute)->assertUnauthorized();

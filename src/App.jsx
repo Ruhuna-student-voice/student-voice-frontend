@@ -194,10 +194,13 @@ function OfficerPortal() {
   return <Dashboard onNavigateToWorkspace={item => navigate('/supuni/investigation/' + item.id)} />;
 }
 
+import {Chat} from './Assist'
+import {lazy,Suspense} from 'react';const Workspace=lazy(()=>import('./Workspace'))
 export default function App() {
   return (
     <div className="app">
-      <Routes>
+      <Chat/><Routes>
+<Route path="/workspace/:page" element={<Suspense fallback={<p>Opening workspace…</p>}><Workspace/></Suspense>}/>
         {/* Customer pages */}
         <Route path="/" element={<Home />} />
 

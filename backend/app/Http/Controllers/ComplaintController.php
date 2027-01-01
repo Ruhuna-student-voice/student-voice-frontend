@@ -4,11 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Committee;
 use App\Models\Student;
+use App\Services\Voice;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 
 class ComplaintController extends Controller
 {
@@ -41,14 +47,17 @@ class ComplaintController extends Controller
             'subject' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
             'files' => ['nullable', 'array', 'max:5'],                              // max 5 files
-            'files.*' => self::FILE_RULES,
+            'files.*' => [...self::FILE_RULES, 'max:'.(1024 * Voice::settings()['upload'])],
+            'category' => ['nullable', Rule::in(explode(',', Voice::settings()['categories']))],
+            'location' => ['nullable', Rule::in(explode(',', Voice::settings()['locations']))],
         ]);
 
         // 3. find the committee for this type (grievance or complaint)
         $committee = Committee::where('type', $data['type'])->firstOrFail();
 
         // 4. save everything together (if one step fails, nothing is saved)
-        $complaint = DB::transaction(function () use ($data, $student, $committee, $request) {
+        $token = bin2hex(random_bytes(24));
+        $complaint = DB::transaction(function () use ($token, $data, $student, $committee, $request) {
 
             abort_unless($student->tokens()->whereKey($student->currentAccessToken()->id)->delete() === 1, 403);
             // save the case in the complaints table
@@ -66,6 +75,7 @@ class ComplaintController extends Controller
                 'reference' => sprintf('FOS-%s-%d-%04d', $letter, now()->year, $case->id),
             ]);
 
+            Voice::route($case, $data, $token);
             self::storeEvidence($case, $request);
 
             return $case;
@@ -77,9 +87,7 @@ class ComplaintController extends Controller
             Mail::raw(
                 "New {$complaint->type} received.\n\n".
                 "Reference: {$complaint->reference}\n".
-                "Student: {$student->full_name} ({$student->reg_no})\n".
-                "Subject: {$complaint->subject}\n\n".
-                $complaint->description,
+                'Sign in to view this case.',
                 fn ($m) => $m->to($committee->email)
                     ->subject("[{$complaint->reference}] New {$complaint->type}")
             );
@@ -88,14 +96,16 @@ class ComplaintController extends Controller
             report($e);
         }
         try {
-            // make the PDF receipt for the student
+            $url = rtrim(config('app.url'), '/').'/track#t='.$token;
+            $qr = 'data:image/svg+xml;base64,'.base64_encode((new Writer(new ImageRenderer(new RendererStyle(220), new SvgImageBackEnd)))->writeString($url));
             $complaint->load('files');
             $pdf = Pdf::loadView('pdf.complaint-receipt', [
-                'complaint' => $complaint,
+                'qr' => $qr, 'complaint' => $complaint,
                 'student' => $student,
                 'committee' => $committee,
             ]);
 
+            $receipt = base64_encode($pdf->output());
             // confirmation email to the student, with the PDF attached
             Mail::raw(
                 "Your {$complaint->type} was submitted.\n".
@@ -114,6 +124,6 @@ class ComplaintController extends Controller
         }
 
         // 6. send the reference number back to the frontend
-        return response()->json(['reference' => $complaint->reference], 201);
+        return response()->json(['reference' => $complaint->reference, 'pdf' => $receipt ?? null, 'qr' => $qr ?? null, 'track' => '/track#t='.$token], 201);
     }
 }

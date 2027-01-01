@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import StudentFormLayout from "../components/StudentFormLayout";
 
+import {Writer} from '../Assist'
 const inputClass = "form-input";
 
 const types = [
@@ -12,7 +13,7 @@ const types = [
 export default function WriteCase() {
   const navigate = useNavigate();
   const { state: draft } = useLocation();
-  const fileRef = useRef(null);
+  const [meta,setMeta]=useState(draft?.meta||{});const fileRef = useRef(null);
   const [type, setType] = useState(draft?.type ?? "complaint");
   const [subject, setSubject] = useState(draft?.subject ?? "");
   const [description, setDescription] = useState(draft?.description ?? "");
@@ -22,11 +23,11 @@ export default function WriteCase() {
   const onSubmit = (e) => {
     e.preventDefault();
 
-    navigate("/submitcase", { state: { type, subject, description, files } });
+    navigate("/submitcase", { state: { type, subject, description, files,meta } });
   };
 
   return (
-    <StudentFormLayout step={2} title="Submit a complaint or grievance" description="Share the details that will help the reviewing team understand your case.">
+    <StudentFormLayout step={3} title="Submit a complaint or grievance" description="Share the details that will help the reviewing team understand your case.">
 
       <form
         onSubmit={onSubmit}
@@ -77,6 +78,7 @@ export default function WriteCase() {
           />
         </label>
 
+        <Writer text={description} apply={setDescription} meta={meta} setMeta={setMeta}/>
         <div
           className="rounded-lg bg-page p-5"
           onDragOver={(e) => e.preventDefault()}

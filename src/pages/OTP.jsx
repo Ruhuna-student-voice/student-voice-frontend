@@ -80,7 +80,7 @@ export default function OTP() {
 
   return (
     <StudentFormLayout
-      step={1}
+      step={2}
       title="Verify your email"
       description={`Enter the code sent to ${details.email.replace(/(^.).*(@.*$)/, "$1•••••$2")}.`}
     >

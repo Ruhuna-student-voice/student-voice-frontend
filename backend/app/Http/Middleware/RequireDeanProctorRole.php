@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RequireDeanProctorRole
 {
-    public const ROLES = ['dean', 'deputy_proctor', 'chairperson', 'dcsc'];
+    public const ROLES = ['dean', 'deputy_proctor', 'chairperson', 'dcsc', 'super_admin'];
 
     public function handle(Request $request, Closure $next, ?string $role = null): Response
     {

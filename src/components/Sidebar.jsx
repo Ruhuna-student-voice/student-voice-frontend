@@ -1,3 +1,4 @@
+import {InboxBadge} from '../Assist'
 import { Link } from 'react-router-dom';
 import crest from '../assets/uni-logo.jpeg';
 
@@ -32,7 +33,7 @@ export default function Sidebar({ role, base, active, onTabChange, unread }) {
             </Link>
           );
         })}
-      </nav>
+      <Link to="/workspace/Notifications"><InboxBadge/></Link>{sessionStorage.sv_staff_role==='Dean'&&<Link to="/workspace/Analytics">Analytics</Link>}</nav>
       <p className="staff-sidebar__role">{role}</p>
       <Link to="/staff-login">Sign out</Link>
     </aside>

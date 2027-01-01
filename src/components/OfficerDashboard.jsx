@@ -1,3 +1,4 @@
+import {InboxBadge} from '../Assist'
 import { api, clearStaffSession } from '../api';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
@@ -17,6 +18,7 @@ const PRIORITY_STYLES = {
   Low: 'bg-green-100 text-green-700',
 };
 
+import crest from '../assets/uni-logo.jpeg'
 export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
   const navigate = useNavigate();
   const name = sessionStorage.getItem('sv_staff_name') || config.role;
@@ -49,7 +51,7 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
       <aside className="md:w-64 md:shrink-0 bg-[#0F172A] text-white flex flex-col justify-between md:h-screen md:sticky top-0 shadow-xl z-10">
         <div>
           <div className="p-6 border-b border-slate-700">
-            <h2 className="text-xl font-bold tracking-wider text-white">Student Voice</h2>
+            <img src={crest} width="42" alt="University of Ruhuna"/><h2 className="text-xl font-bold tracking-wider text-white">Student Voice</h2>
             <p className="text-xs text-slate-400 mt-1">University of Ruhuna</p>
           </div>
           <nav className="mt-6 px-4 space-y-2">
@@ -68,7 +70,7 @@ export default function OfficerDashboard({ config, onNavigateToWorkspace }) {
             <button onClick={() => setActiveTab('profile')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'profile' ? 'bg-[#6B21A8] text-white' : 'text-slate-400 hover:bg-slate-800'}`}>
               <User size={18} /> My Profile
             </button>
-          </nav>
+          <button className="p-4" onClick={()=>navigate('/workspace/Notifications')}><InboxBadge/></button></nav>
         </div>
         <div className="p-4 border-t border-slate-700">
           <div className="flex items-center gap-3 mb-4">
